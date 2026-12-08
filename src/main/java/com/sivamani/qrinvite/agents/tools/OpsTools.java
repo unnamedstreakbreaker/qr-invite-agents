@@ -22,9 +22,9 @@ public class OpsTools {
         return deps.stats().stats(eventId);
     }
 
-    @Tool(description = "VIP guests who have not arrived yet")
-    public List<GuestView> listPendingVips() {
-        return deps.stats().pendingVips(eventId).stream().map(GuestView::of).toList();
+    @Tool(description = "VVIP and VIP guests who have not arrived yet, VVIPs first")
+    public List<GuestView> listPendingPriorityGuests() {
+        return deps.stats().pendingPriority(eventId).stream().map(GuestView::of).toList();
     }
 
     @Tool(description = "The 10 most recent arrivals with time and gate")

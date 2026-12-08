@@ -2,7 +2,18 @@
 
 One QR code per guest. **A guest who scans it** sees their personal invitation. **Gate staff who scan it** get an instant ✅ VALID, ⚠️ ALREADY USED or ❌ INVALID. Around that core, a set of **Claude agents** (Spring AI) handle the messy human work: cleaning guest lists, writing invitations, answering guest questions, helping at the gate, watching arrivals and following up afterwards.
 
-**Live mock preview:** see `docs/index.html` (deployed to GitHub Pages by `.github/workflows/pages.yml`).
+**Live demo:** https://unnamedstreakbreaker.github.io/qr-invite-agents/ (a clickable mock from `docs/`, published to the `gh-pages` branch on every push).
+
+## Guest tiers
+
+| Tier | Invitation design | Seating | Entry | Default +1s |
+|---|---|---|---|---|
+| **VVIP** | Black with gold foil, sunburst | Private lounge · Table 1 | VVIP lane, Gate 1 | 2 |
+| **VIP** | Plum with gold mandala | Front rows · Zone A | Priority lane | 1 |
+| **Family** | Marigold with a toran garland | Family tables · Zone B | Main entrance | 2 |
+| **Guest** | Royal blue with confetti | General seating | Main entrance | 0 |
+
+Tiers live in `GuestCategory.java`, so adding one (e.g. `SPEAKER`, `PRESS`) is a one-line change. The gate screen shows the tier and where to send the guest, VVIP arrivals alert the host, agents write in a tone matched to the tier, and Live Ops reports arrivals per tier.
 
 ## Architecture
 
@@ -25,12 +36,12 @@ One QR code per guest. **A guest who scans it** sees their personal invitation. 
 
 | Agent | Who uses it | Tools it gets | Can it change data? |
 |---|---|---|---|
-| Guest List | Host | `addGuest`, `listGuests`, `findPossibleDuplicates` | Adds guests |
+| Guest List | Host | `addGuest`, `setCategory`, `listGuests`, `findPossibleDuplicates` | Adds guests, sets tiers |
 | Invitation | Host | event info, `listUninvitedGuests`, `draftMessage` | **Drafts only**, which go to the Outbox |
 | Reminder | Host | `listInvitedButNotOpened`, `listRsvpPending`, `draftMessage` | Drafts only |
 | RSVP Concierge | Guest | `getMyInvitation`, `updateMyRsvp`, `addNoteForHost` | Only *that guest's* RSVP and notes |
 | Gate Assist | Staff | `searchGuests`, `getGuestStatus` | **No**. Advice only; staff press check-in |
-| Live Ops | Host | `getLiveStats`, `listPendingVips`, `recentArrivals`, `recentActivity` | No |
+| Live Ops | Host | `getLiveStats`, `listPendingPriorityGuests`, `recentArrivals`, `recentActivity` | No |
 | Wrap-up | Host | `listAttended`, `listNoShows`, `draftMessage` | Drafts only |
 
 ### Guardrails
@@ -78,7 +89,7 @@ Any Docker host works the same way (`Dockerfile` included). For real events, use
 | POST | `/api/invite/{token}/rsvp` · `/chat` | public (token-scoped) |
 | POST | `/api/gate/checkin` `{eventId, code, gate}` | staff |
 | POST | `/api/agents/{agent}` `{eventId, message}` | staff |
-| GET/POST | `/api/host/...` events, guests, CSV import, stats, outbox, audit | staff |
+| GET/POST | `/api/host/...` events, guests, CSV import (`name,phone,email,plusOnes,category`), tiers, stats, outbox, audit | staff |
 
 ## Next steps
 - Real `MessageGateway` for the WhatsApp Business Cloud API and SMTP

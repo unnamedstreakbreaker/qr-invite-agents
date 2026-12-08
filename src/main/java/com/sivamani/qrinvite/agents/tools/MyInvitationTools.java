@@ -19,13 +19,13 @@ public class MyInvitationTools {
         this.actor = "agent:rsvp-concierge(guest:" + guestId + ")";
     }
 
-    public record MyInvitation(String name, String rsvp, int plusOnesAllowed, int plusOnesConfirmed, boolean checkedIn) {
+    public record MyInvitation(String name, String category, String seatingZone, String entryLane, String rsvp, int plusOnesAllowed, int plusOnesConfirmed, boolean checkedIn) {
     }
 
-    @Tool(description = "Get this guest's own invitation: name, RSVP status, how many extra people they may bring")
+    @Tool(description = "Get this guest's own invitation: name, category, seating zone, entry lane, RSVP status, how many extra people they may bring")
     public MyInvitation getMyInvitation() {
         Guest g = deps.guests().get(guestId);
-        return new MyInvitation(g.name, g.rsvp.name(), g.plusOnesAllowed, g.plusOnesConfirmed, g.checkedInAt != null);
+        return new MyInvitation(g.name, g.category.label, g.category.zone, g.category.lane, g.rsvp.name(), g.plusOnesAllowed, g.plusOnesConfirmed, g.checkedInAt != null);
     }
 
     @Tool(description = "Record whether this guest is attending, and how many extra people they are bringing")

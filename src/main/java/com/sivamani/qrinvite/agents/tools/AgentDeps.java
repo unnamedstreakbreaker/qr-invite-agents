@@ -16,10 +16,10 @@ public record AgentDeps(GuestService guests, OutboxService outbox, StatsService 
 
     /** Compact, non-sensitive view of a guest that agents see (no token, no QR). */
     public record GuestView(Long id, String name, String phone, String email, int plusOnesAllowed,
-                            int plusOnesConfirmed, boolean vip, String rsvp, boolean invited, boolean opened,
+                            int plusOnesConfirmed, String category, String zone, String rsvp, boolean invited, boolean opened,
                             String checkedInAt, String checkedInBy, boolean revoked, String note) {
         public static GuestView of(Guest g) {
-            return new GuestView(g.id, g.name, g.phone, g.email, g.plusOnesAllowed, g.plusOnesConfirmed, g.vip,
+            return new GuestView(g.id, g.name, g.phone, g.email, g.plusOnesAllowed, g.plusOnesConfirmed, g.category.label, g.category.zone,
                     g.rsvp.name(), g.invitedAt != null, g.openedAt != null,
                     g.checkedInAt == null ? null : g.checkedInAt.toString(), g.checkedInBy, g.revoked, g.note);
         }

@@ -29,7 +29,9 @@ public class Guest {
 
     public int plusOnesAllowed;
     public int plusOnesConfirmed;
-    public boolean vip;
+    @Enumerated(EnumType.STRING)
+    @Column(length = 16)
+    public GuestCategory category = GuestCategory.GUEST;
 
     @Enumerated(EnumType.STRING)
     public Rsvp rsvp = Rsvp.PENDING;

@@ -7,6 +7,7 @@ import com.sivamani.qrinvite.core.StatsService;
 import com.sivamani.qrinvite.domain.AuditEntry;
 import com.sivamani.qrinvite.domain.Event;
 import com.sivamani.qrinvite.domain.Guest;
+import com.sivamani.qrinvite.domain.GuestCategory;
 import com.sivamani.qrinvite.domain.OutboxMessage;
 import com.sivamani.qrinvite.messaging.OutboxService;
 import com.sivamani.qrinvite.repo.EventRepository;
@@ -67,6 +68,25 @@ public class HostController {
     public GuestRow reissue(@PathVariable Long guestId) {
         Guest g = guests.reissue(guestId, HOST);
         return new GuestRow(g, qr.inviteUrl(g.token));
+    }
+
+    public record CategoryRequest(String category) {
+    }
+
+    @PostMapping("/guests/{guestId}/category")
+    public GuestRow setCategory(@PathVariable Long guestId, @RequestBody CategoryRequest req) {
+        Guest g = guests.setCategory(guestId, GuestCategory.parse(req.category()), HOST);
+        return new GuestRow(g, qr.inviteUrl(g.token));
+    }
+
+    /** Tier definitions (label, zone, lane, default plus-ones) for the dashboard. */
+    public record CategoryInfo(String id, String label, String zone, String lane, int defaultPlusOnes) {
+    }
+
+    @GetMapping("/categories")
+    public List<CategoryInfo> categories() {
+        return java.util.Arrays.stream(GuestCategory.values())
+                .map(c -> new CategoryInfo(c.name(), c.label, c.zone, c.lane, c.defaultPlusOnes)).toList();
     }
 
     @GetMapping("/events/{eventId}/stats")

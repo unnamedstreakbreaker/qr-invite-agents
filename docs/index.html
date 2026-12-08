@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QR Invite Agents</title>
-<meta name="claude:search" content="Clickable mock preview of a QR event invitation app. A guest phone shows a personal invitation with its own QR code and a concierge chat, a gate phone scans the code and shows valid, already used or invalid, and a host dashboard runs agents that draft invitations, reminders and live arrival reports for approval. Looks like a shipped mobile and web product with plum and marigold colours.">
+<meta name="claude:search" content="Clickable demo of a QR event invitation app with guest tiers. Each guest gets a striking ticket-style invitation in their tier's design (VVIP black and gold foil, VIP plum, Family marigold, Guest royal blue) with a personal QR, a gate phone scans it and shows valid, already used or invalid with the seating zone, and a host console runs agents that draft tier-specific invitations and live arrival reports.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday product mock-up, festive but tidy
-   IDEA an event pass: one QR per guest that is both the invitation and the ticket
-   PICTURE two working phones (guest and gate) handing the same QR across, host console below
-   COLOUR white ground, plum #3a1450 band, marigold #ffb400 accent, green/amber/red for gate verdicts
-   TYPE Plus Jakarta Sans throughout
-   LAYOUT laptop: title band, phones + guide in three columns, host console full width; phone: stacked */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120a18);--ink:light-dark(#1c1324,#f3eef7);--mut:light-dark(#6c6275,#b3a8bd);--line:light-dark(#ebe4f0,#2e2238);--card:light-dark(#ffffff,#1b1123);--soft:light-dark(#f7f2fa,#21152b);--plum:#3a1450;--gold:#ffb400;--ok:#14894f;--warn:#c27c00;--bad:#c4321f}
+/* VOICE festive product demo, premium for the top tiers
+   IDEA a printed event pass: each tier is its own stock (black-gold foil, plum, marigold, royal blue) with a tear-off QR stub
+   PICTURE two working phones handing the same QR from guest to gate, host console below
+   COLOUR white ground, plum #3a1450 band, marigold #ffb400 accent, tier colours, green/amber/red gate verdicts
+   TYPE Cinzel on the invitations, Plus Jakarta Sans for the product UI
+   LAYOUT laptop: band, guest phone + gate phone + guide, console in two columns; phone: all stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120a18);--ink:light-dark(#1c1324,#f3eef7);--mut:light-dark(#6c6275,#b3a8bd);--line:light-dark(#ebe4f0,#2e2238);--card:light-dark(#ffffff,#1b1123);--soft:light-dark(#f7f2fa,#21152b);--plum:#3a1450;--gold:#ffb400;--ok:#14894f;--warn:#c27c00;--bad:#c4321f;--t-VVIP:#b8902c;--t-VIP:#8e2a9a;--t-FAMILY:#ea6a12;--t-GUEST:#2b44e0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
@@ -23,7 +23,9 @@ button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;border-radius:10px;border:1px solid transparent;min-height:40px;padding:8px 14px;font-weight:600}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--soft);white-space:nowrap}
-.pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.pill.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.pill.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}.pill.vip{background:var(--gold);color:#2a1700}
+.pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.pill.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.pill.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.tp{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;color:#fff;white-space:nowrap}
+.tp.VVIP{background:linear-gradient(100deg,#8a6a1f,#e8c766,#a77c25);color:#1a1405}.tp.VIP{background:var(--t-VIP)}.tp.FAMILY{background:var(--t-FAMILY)}.tp.GUEST{background:var(--t-GUEST)}
 .tool{display:block;font:12.5px/1.4 ui-monospace,Menlo,monospace;color:var(--mut);margin:2px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -35,14 +37,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .top .in{max-width:1240px;margin:0 auto;display:flex;gap:20px;align-items:end;justify-content:space-between;flex-wrap:wrap}
 .top h1{font-size:clamp(30px,4vw,44px);font-weight:800}
 .top p{margin:6px 0 0;color:#e7d9f0;max-width:62ch}
-.top .note{font-size:13px;color:#cdb8db}
+.top .note{font-size:13px;color:#cdb8db;max-width:34ch}
 </style>
 <header class="top"><div class="in">
   <div>
     <h1>One QR. Invitation and ticket.</h1>
-    <p>Pick a guest, open their invitation, then scan the same code at the gate. Below, run the agents from the host console.</p>
+    <p>Every guest gets an invitation in their tier's design: VVIP, VIP, Family or Guest. Open one, then scan the same code at the gate.</p>
   </div>
-  <div class="note">Mock preview with sample guests. Agent replies are scripted here; the real app calls Claude.</div>
+  <div class="note">Demo with sample guests. Agent replies are scripted here; the real app calls Claude.</div>
 </div></header>
 
 <style>
@@ -50,18 +52,39 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .phoneWrap{display:flex;flex-direction:column;gap:10px;align-items:center}
 .phoneLbl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;font-weight:700}
 .phoneLbl select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;min-height:40px}
-.phone{width:100%;max-width:340px;height:640px;border-radius:44px;background:#0d0710;padding:12px;box-shadow:0 18px 40px -22px rgba(30,0,40,.55)}
-.screen{height:100%;border-radius:34px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;position:relative}
+.phone{width:100%;max-width:350px;height:700px;border-radius:46px;background:#0d0710;padding:12px;box-shadow:0 18px 40px -22px rgba(30,0,40,.55)}
+.screen{height:100%;border-radius:36px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;position:relative}
 .sbar{display:flex;justify-content:space-between;padding:10px 22px 6px;font-size:13px;font-weight:700}
-.scroll{overflow-y:auto;flex:1;padding:0 14px 14px}
-.inv{border-radius:22px;background:linear-gradient(160deg,#4b1a66,var(--plum));color:#fff;padding:18px 16px;text-align:center;position:relative;overflow:hidden}
-.inv::before,.inv::after{content:"";position:absolute;width:44px;height:44px;border-radius:50%;background:var(--bg);top:58%}
-.inv::before{left:-26px}.inv::after{right:-26px}
-.inv .host{font-size:13px;color:#e2cdee}.inv h3{font-size:21px;margin:4px 0 8px}
-.inv .meta{font-size:14px;color:#f2e6f8}
-.qrBox{background:#fff;border-radius:16px;width:176px;height:176px;margin:14px auto 6px;padding:10px;border-top:2px dashed rgba(255,255,255,.3)}
+.scroll{overflow-y:auto;flex:1;padding:0 12px 14px}
+.inv{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;padding:20px 16px 16px;text-align:center;color:#fff}
+.inv .orn{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.inv.VVIP{background:radial-gradient(120% 60% at 50% 0%,#3a2d0e,#0b0a0f 62%);box-shadow:inset 0 0 0 1.5px #c9a43a,inset 0 0 0 7px #0b0a0f,inset 0 0 0 8px rgba(201,164,58,.45)}
+.inv.VIP{background:linear-gradient(165deg,#6a1f7a,#2a0f3d 72%);box-shadow:inset 0 0 0 1.5px rgba(255,205,100,.55)}
+.inv.FAMILY{background:linear-gradient(172deg,#ffa21f,#f0541a 78%)}
+.inv.GUEST{background:linear-gradient(165deg,#2f4cf0,#4b18b8 82%)}
+.tier{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.16em;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);margin-top:18px}
+.VVIP .tier{background:linear-gradient(100deg,#9c7424,#f8e08e,#b8892c);color:#1a1405;border:0}
+.VIP .tier{border-color:rgba(255,205,100,.7);color:#ffe3a3}
+.FAMILY .tier{margin-top:74px;background:rgba(120,30,0,.28)}
+.inv .lead{font-size:13px;opacity:.88;margin-top:12px}
+.inv .nm{font:700 27px/1.1 Cinzel,Georgia,serif;margin:6px 0 4px;text-wrap:balance}
+.foil{background:linear-gradient(100deg,#9c7424 0%,#f8e08e 22%,#c7972f 45%,#fff3c4 62%,#a77c25 85%,#f8e08e 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:foil 5s linear infinite}
+@keyframes foil{to{background-position:-220% 0}}
+.inv .ev{font:600 14px/1.3 Cinzel,Georgia,serif;opacity:.95}
+.inv .when{font-size:21px;font-weight:800;margin:12px 0 2px}
+.inv .venue{font-size:13px;opacity:.9}
+.perks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin:12px 0 0;text-align:left}
+.perks div{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:7px 9px;font-size:11.5px;line-height:1.25;opacity:.96}
+.perks b{display:block;font-size:13px;margin-top:2px}
+.VVIP .perks div{border-color:rgba(201,164,58,.45)}
+.perf{position:relative;border-top:2px dashed rgba(255,255,255,.35);margin:16px -16px 0}
+.perf::before,.perf::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.perf::before{left:-11px}.perf::after{right:-11px}
+.qrBox{background:#fff;border-radius:16px;width:168px;height:168px;margin:16px auto 8px;padding:10px}
+.VVIP .qrBox{box-shadow:0 0 0 3px #c9a43a,0 0 26px rgba(248,224,142,.4)}
+.VIP .qrBox{box-shadow:0 0 0 3px #ffcd64}
 .qrBox svg{width:100%;height:100%;display:block}
-.admit{font-size:13px;color:#f2e6f8}
+.admit{font-size:13px;opacity:.92}
 .sec{margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--card)}
 .sec h4{margin:0 0 8px;font-size:15px}
 .rs{display:flex;gap:6px;flex-wrap:wrap}
@@ -75,10 +98,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .ask button{background:var(--ink);color:var(--bg)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .chips button{min-height:32px;padding:4px 10px;font-size:13px;font-weight:500;background:var(--soft);border-color:var(--line)}
+.status{text-align:center;margin-top:10px}
 </style>
 <main class="stage">
   <section class="phoneWrap" aria-label="Guest phone">
-    <div class="phoneLbl">Guest's phone · viewing as <select id="who"></select></div>
+    <div class="phoneLbl">Guest's phone · <select id="who" aria-label="Viewing as"></select></div>
     <div class="phone"><div class="screen">
       <div class="sbar"><span>6:12</span><span>5G ▮▮▮</span></div>
       <div class="scroll" id="guestScreen"></div>
@@ -87,7 +111,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 
 <style>
 .gate{background:#0d0710;color:#fff}
-.vf{margin:4px 14px 10px;border-radius:22px;height:230px;background:radial-gradient(circle at 50% 40%,#3a2a40,#120a16);position:relative;display:grid;place-items:center;overflow:hidden}
+.vf{margin:4px 14px 10px;border-radius:22px;height:220px;background:radial-gradient(circle at 50% 40%,#3a2a40,#120a16);display:grid;place-items:center;overflow:hidden}
 .vf .frame{width:150px;height:150px;border-radius:18px;position:relative}
 .vf .frame i{position:absolute;width:34px;height:34px;border:4px solid var(--gold)}
 .vf .frame i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:12px 0 0 0}.vf .frame i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 12px 0 0}
@@ -104,7 +128,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .verdict.on{display:flex}
 .verdict h2{font-size:38px;font-weight:800}
 .verdict .nm{font-size:22px;font-weight:700}
-.verdict button{margin-top:18px;background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.4)}
+.verdict .tierBig{font:700 30px/1 Cinzel,Georgia,serif;padding:10px 20px;border-radius:14px;margin:6px 0 2px;color:#fff;border:2px solid rgba(255,255,255,.7)}
+.verdict .tierBig.VVIP{background:#0b0a0f;color:#f3d77b;border-color:#c9a43a}.verdict .tierBig.VIP{background:var(--t-VIP)}.verdict .tierBig.FAMILY{background:var(--t-FAMILY)}.verdict .tierBig.GUEST{background:var(--t-GUEST)}
+.verdict .send{font-size:15px;background:rgba(0,0,0,.18);border-radius:10px;padding:6px 10px}
+.verdict button{margin-top:16px;background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.4)}
 .VALID{background:var(--ok)}.ALREADY_USED{background:var(--warn)}.INVALID,.REVOKED{background:var(--bad)}
 .assist{margin:10px 14px 0;background:#1d1322;border-radius:14px;padding:10px}
 .assist .b.bot{background:#2a1d31;color:#fff}.assist input{background:#2a1d31;border-color:#3d2c46;color:#fff}
@@ -135,19 +162,24 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <style>
 .guide{padding-top:44px}
 .guide h2{font-size:22px;margin-bottom:12px}
-.guide ol{margin:0;padding-left:20px;display:grid;gap:10px;color:var(--ink)}
+.guide ol{margin:0;padding-left:20px;display:grid;gap:10px}
 .guide li::marker{font-weight:800;color:var(--plum)}
+.tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:16px}
+.tiers button{text-align:left;font-size:13px;line-height:1.3;padding:8px 10px;color:#fff;border-radius:12px}
+.tiers button b{display:block;font:700 15px/1.2 Cinzel,Georgia,serif}
+.tiers .VVIP{background:#0b0a0f;color:#f3d77b;box-shadow:inset 0 0 0 1.5px #c9a43a}.tiers .VIP{background:var(--t-VIP)}.tiers .FAMILY{background:var(--t-FAMILY)}.tiers .GUEST{background:var(--t-GUEST)}
 .guide .why{margin-top:18px;border-left:4px solid var(--gold);padding:4px 0 4px 12px;color:var(--mut);font-size:15px}
 </style>
   <aside class="guide">
     <h2>Try this</h2>
     <ol>
-      <li>Ask the guest concierge “Can I bring my wife?” or “Where do I park?”</li>
-      <li>Press <b>Scan the guest's QR</b>. First scan is valid.</li>
-      <li>Scan again, as if a screenshot was forwarded. It shows <b>already used</b>, with time and gate.</li>
-      <li>In the host console, run the <b>Invitation Agent</b>, then approve the drafts in the outbox.</li>
-      <li>Run <b>Live Ops</b> after a few scans.</li>
+      <li>Switch between tiers below to see each invitation design.</li>
+      <li>Press <b>Scan the guest's QR</b>. The gate shows the tier and where to seat them.</li>
+      <li>Scan again, as if a screenshot was forwarded: <b>already used</b>.</li>
+      <li>In the host console, run the <b>Invitation Agent</b>. Each tier gets its own tone. Approve the drafts.</li>
+      <li>Change someone's tier in the guest table; their invitation restyles instantly.</li>
     </ol>
+    <div class="tiers" id="tierBtns"></div>
     <p class="why">The gate verdict is plain code with an atomic database update. Agents only draft, advise and report; the host approves anything sent.</p>
   </aside>
 </main>
@@ -164,26 +196,33 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .panel{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card);margin-bottom:16px}
 .panel h3{font-size:18px;margin-bottom:10px}
 .agents{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.agents button{background:var(--soft);border-color:var(--line);font-weight:600;font-size:14px}
+.agents button{background:var(--soft);border-color:var(--line);font-size:14px}
 .agents button[aria-pressed=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
 .aDesc{font-size:14px;color:var(--mut);margin:0 0 10px}
-.log{min-height:160px;max-height:360px;overflow:auto;background:var(--soft);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.log{min-height:160px;max-height:380px;overflow:auto;background:var(--soft);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
 .log .b.bot{background:var(--card)}
 .run{display:flex;gap:8px;margin-top:10px}.run input{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);min-height:44px;font-size:16px}
 .run button{background:var(--gold);color:#2a1700}
+.filt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.filt button{min-height:32px;padding:4px 11px;font-size:13px;background:var(--soft);border-color:var(--line)}
+.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:13px;color:var(--mut);font-weight:600}
 td .sub{color:var(--mut);font-size:13px}
+td select{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:4px 6px;font-size:13px}
 td button{min-height:32px;padding:4px 10px;font-size:13px;background:var(--soft);border-color:var(--line)}
+.cat{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.cat .track{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.cat .track i{display:block;height:100%;border-radius:6px;transition:width .5s}
+.cat .n{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
 .ob{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .ob p{margin:6px 0;font-size:14px;white-space:pre-wrap}
 .ob .act{display:flex;gap:6px}.ob .ap{background:var(--ink);color:var(--bg)}.ob .rj{background:transparent;border-color:var(--line)}
 .empty{color:var(--mut);font-size:14px}
 .audit div{font-size:13.5px;padding:5px 0;border-bottom:1px solid var(--line)}.audit .t{color:var(--mut);font-variant-numeric:tabular-nums;margin-right:6px}
 @media(max-width:1000px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.guide{grid-column:1/-1;padding-top:0}}
-@media(max-width:720px){.stage{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.phone{height:600px}}
+@media(max-width:720px){.stage{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
 </style>
 <section class="console" aria-label="Host console">
@@ -200,10 +239,12 @@ td button{min-height:32px;padding:4px 10px;font-size:13px;background:var(--soft)
       </div>
       <div class="panel">
         <h3>Guests</h3>
-        <div class="tw"><table><thead><tr><th>Guest</th><th>RSVP</th><th>Invite</th><th>Gate</th><th></th></tr></thead><tbody id="gTable"></tbody></table></div>
+        <div class="filt" id="filt"></div>
+        <div class="tw"><table><thead><tr><th>Guest</th><th>Tier</th><th>RSVP</th><th>Invite</th><th>Gate</th><th></th></tr></thead><tbody id="gTable"></tbody></table></div>
       </div>
     </div>
     <div>
+      <div class="panel"><h3>Arrivals by tier</h3><div id="byCat"></div></div>
       <div class="panel"><h3>Outbox: waiting for your approval</h3><div id="outbox"></div></div>
       <div class="panel"><h3>Activity</h3><div class="audit" id="audit"></div></div>
     </div>
@@ -214,26 +255,34 @@ td button{min-height:32px;padding:4px 10px;font-size:13px;background:var(--soft)
 <script>
 {
 const EV = {name: 'Topaz COE Year-End Celebration', host: 'Sivamani', when: 'Fri 18 Dec · 6:30 PM', venue: 'The Park, Beach Road, Visakhapatnam', dress: 'Smart casual', parking: 'Free parking at the venue, entry from Beach Road.'};
+const CATS = {
+  VVIP: {label: 'VVIP', zone: 'Private lounge · Table 1', lane: 'VVIP lane, Gate 1', color: '#b8902c', lead: 'requests the honour of your presence at the', perk: 'Valet parking and a personal host on arrival'},
+  VIP: {label: 'VIP', zone: 'Front rows · Zone A', lane: 'Priority lane', color: '#8e2a9a', lead: 'requests the pleasure of your company at the', perk: 'Reserved front-row seating'},
+  FAMILY: {label: 'Family', zone: 'Family tables · Zone B', lane: 'Main entrance', color: '#ea6a12', lead: "can't celebrate without you. Join us for the", perk: 'Seated together with family'},
+  GUEST: {label: 'Guest', zone: 'General seating', lane: 'Main entrance', color: '#2b44e0', lead: 'would love to see you at the', perk: 'Dinner, music and awards'}
+};
+const KEYS = Object.keys(CATS);
 const tok = () => Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12);
 const G = [
-  ['Ravi Kumar', '+91 98765 43210', 1, 0, 'PENDING', 1, 1, false],
-  ['Priya Sharma', '+91 98765 00001', 1, 1, 'YES', 1, 1, false],
-  ['Anil Reddy', '+91 98765 00002', 0, 0, 'PENDING', 1, 0, true],
-  ['Meena Iyer', '+91 98765 00003', 2, 2, 'YES', 1, 1, false],
-  ['Farhan Ali', '+91 98765 00004', 1, 1, 'YES', 1, 1, false],
-  ['Lakshmi Devi', '+91 98765 00005', 0, 0, 'YES', 1, 1, true],
-  ['Kiran Rao', '+91 98765 00006', 0, 0, 'PENDING', 0, 0, false],
-  ['Divya Menon', '+91 98765 00007', 1, 0, 'PENDING', 0, 0, false]
-].map(([name, phone, allow, plus, rsvp, inv, op, vip], i) => ({id: i + 1, name, phone, allow, plus, rsvp, inv: !!inv, op: !!op, vip, tok: tok(), old: null, inAt: null, inBy: null, note: ''}));
-G[3].inAt = '6:31 PM'; G[3].inBy = 'Gate 1'; G[4].inAt = '6:36 PM'; G[4].inBy = 'Gate 2';
+  ['Dr. Anil Reddy', '+91 98765 00002', 'VVIP', 2, 0, 'PENDING', 1, 1],
+  ['Lakshmi Devi', '+91 98765 00005', 'VIP', 1, 1, 'YES', 1, 1],
+  ['Meena Iyer', '+91 98765 00003', 'FAMILY', 2, 2, 'YES', 1, 1],
+  ['Ravi Kumar', '+91 98765 43210', 'GUEST', 1, 0, 'PENDING', 1, 1],
+  ['Priya Sharma', '+91 98765 00001', 'GUEST', 1, 1, 'YES', 1, 1],
+  ['Farhan Ali', '+91 98765 00004', 'GUEST', 1, 1, 'YES', 1, 1],
+  ['Kiran Rao', '+91 98765 00006', 'FAMILY', 2, 0, 'PENDING', 0, 0],
+  ['Divya Menon', '+91 98765 00007', 'VIP', 1, 0, 'PENDING', 0, 0]
+].map(([name, phone, cat, allow, plus, rsvp, inv, op], i) => ({id: i + 1, name, phone, cat, allow, plus, rsvp, inv: !!inv, op: !!op, tok: tok(), old: null, inAt: null, inBy: null, note: ''}));
+G[2].inAt = '6:31 PM'; G[2].inBy = 'Gate 1'; G[5].inAt = '6:36 PM'; G[5].inBy = 'Gate 2';
 const OUT = [], AUD = [];
-let seq = 1, cur = G[0];
+let seq = 1, cur = G[0], filter = 'ALL';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const now = () => new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
-const first = n => n.split(' ')[0];
+const first = n => n.replace(/^(Dr|Mr|Mrs|Ms)\.?\s+/, '').split(' ')[0];
 const log = (actor, act) => { AUD.unshift({t: now(), actor, act}); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const tp = c => `<span class="tp ${c}">${CATS[c].label}</span>`;
 
 function qrSvg(text) {
   if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({cellSize: 4, margin: 0, scalable: true}); }
@@ -244,6 +293,41 @@ function qrSvg(text) {
 }
 const url = g => 'https://qr-invite.app/i/' + g.tok;
 
+/* Ornaments: drawn per tier behind the invitation text */
+function ornament(cat) {
+  let s = 11, o = '';
+  const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const svg = b => `<svg class="orn" viewBox="0 0 320 600" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${b}</svg>`;
+  if (cat === 'VVIP') {
+    for (let i = 0; i <= 36; i++) { const a = Math.PI * i / 36; o += `<line x1="160" y1="230" x2="${160 - Math.cos(a) * 340}" y2="${230 - Math.sin(a) * 340}" stroke="#c9a43a" stroke-opacity="${i % 2 ? .1 : .22}" stroke-width="1"/>`; }
+    o += `<circle cx="160" cy="230" r="120" fill="none" stroke="#c9a43a" stroke-opacity=".25"/><circle cx="160" cy="230" r="132" fill="none" stroke="#c9a43a" stroke-opacity=".15"/>`;
+    for (const [x, sx] of [[22, 1], [298, -1]]) o += `<path d="M${x} 22 h${30 * sx} M${x} 22 v30 M${x + 6 * sx} 28 h${18 * sx} M${x + 6 * sx} 28 v18" stroke="#c9a43a" stroke-width="1.5" fill="none"/>`;
+    return svg(o);
+  }
+  if (cat === 'VIP') {
+    const ring = (cx, cy, r, n, op) => { let t = ''; for (let i = 0; i < n; i++) t += `<ellipse cx="${cx}" cy="${cy - r}" rx="${r * .18}" ry="${r * .42}" transform="rotate(${360 * i / n} ${cx} ${cy})" fill="none" stroke="#ffcd64" stroke-opacity="${op}"/>`; return t; };
+    o += ring(290, 40, 90, 16, .35) + ring(290, 40, 55, 12, .3) + `<circle cx="290" cy="40" r="20" fill="none" stroke="#ffcd64" stroke-opacity=".4"/>`;
+    o += ring(20, 400, 70, 14, .18);
+    return svg(o);
+  }
+  if (cat === 'FAMILY') {
+    o += `<path d="M-10 18 Q160 58 330 18" stroke="#2f7d32" stroke-width="2" fill="none"/>`;
+    for (let i = 0; i < 13; i++) {
+      const x = 4 + i * 26, y = 18 + 40 * (1 - ((x - 160) / 170) ** 2) * .95;
+      o += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 22 + (i % 2) * 10}" stroke="#2f7d32" stroke-width="1.5"/>`;
+      o += i % 2 ? `<path d="M${x} ${y + 32} q-7 10 0 22 q7 -12 0 -22z" fill="#2e8b3a"/>` : `<circle cx="${x}" cy="${y + 26}" r="8" fill="#ffd23f"/><circle cx="${x}" cy="${y + 26}" r="4.5" fill="#ff8c00"/>`;
+    }
+    for (let i = 0; i < 18; i++) o += `<circle cx="${rnd() * 320}" cy="${120 + rnd() * 480}" r="${2 + rnd() * 3}" fill="#fff" fill-opacity="${.12 + rnd() * .15}"/>`;
+    return svg(o);
+  }
+  const cols = ['#ffd23f', '#ff6b6b', '#ffffff', '#7ef0d0'];
+  for (let i = 0; i < 46; i++) {
+    const x = rnd() * 320, y = rnd() * 600, c = cols[i % 4], a = rnd() * 180;
+    o += i % 3 ? `<rect x="${x}" y="${y}" width="${4 + rnd() * 5}" height="${2 + rnd() * 2}" fill="${c}" fill-opacity=".5" transform="rotate(${a} ${x} ${y})"/>` : `<circle cx="${x}" cy="${y}" r="${1.5 + rnd() * 2.5}" fill="${c}" fill-opacity=".45"/>`;
+  }
+  return svg(o);
+}
+
 function bubble(box, text, who, tools) {
   const d = document.createElement('div'); d.className = 'b ' + who;
   if (tools) for (const t of tools) { const s = document.createElement('span'); s.className = 'tool'; s.textContent = '→ ' + t; d.appendChild(s); }
@@ -252,25 +336,32 @@ function bubble(box, text, who, tools) {
 }
 
 /* ---------- guest phone ---------- */
-function renderWho() { $('who').innerHTML = G.map(g => `<option value="${g.id}" ${g === cur ? 'selected' : ''}>${esc(g.name)}</option>`).join(''); }
+function renderWho() { $('who').innerHTML = G.map(g => `<option value="${g.id}" ${g === cur ? 'selected' : ''}>${esc(g.name)} (${CATS[g.cat].label})</option>`).join(''); }
 function renderGuest() {
-  const g = cur;
+  const g = cur, c = CATS[g.cat];
   const st = g.inAt ? ['Checked in', 'ok'] : g.rsvp === 'YES' ? ['Attending', 'ok'] : g.rsvp === 'NO' ? ['Not attending', 'bad'] : ['RSVP pending', 'warn'];
   $('guestScreen').innerHTML = `
-    <div class="inv"><div class="host">${esc(EV.host)} invites you to</div><h3>${esc(EV.name)}</h3>
-      <div class="meta">${esc(EV.when)}<br>${esc(EV.venue)}<br>Dress code: ${esc(EV.dress)}</div>
+    <div class="inv ${g.cat}">${ornament(g.cat)}
+      <span class="tier">${g.cat === 'VVIP' ? 'VVIP · CHIEF GUEST' : c.label.toUpperCase()}</span>
+      <div class="lead">${esc(EV.host)} ${esc(c.lead)}</div>
+      <div class="ev">${esc(EV.name)}</div>
+      <div class="nm ${g.cat === 'VVIP' ? 'foil' : ''}">${esc(g.name)}</div>
+      <div class="when">${esc(EV.when)}</div>
+      <div class="venue">${esc(EV.venue)} · ${esc(EV.dress)}</div>
+      <div class="perks"><div>Seating<b>${esc(c.zone)}</b></div><div>Entry<b>${esc(c.lane)}</b></div></div>
+      <div class="perf"></div>
       <div class="qrBox">${qrSvg(url(g))}</div>
-      <div class="admit">Dear ${esc(first(g.name))}, show this at the entrance · admits ${g.plus ? 'you + ' + g.plus : 'you'}</div>
+      <div class="admit">Admits ${esc(first(g.name))}${g.plus ? ' + ' + g.plus : ''} · ${esc(c.perk)}</div>
     </div>
-    <div style="text-align:center;margin-top:10px"><span class="pill ${st[1]}">${st[0]}</span></div>
+    <div class="status"><span class="pill ${st[1]}">${st[0]}</span></div>
     <div class="sec"><h4>Will you attend?</h4><div class="rs">
       <select id="plusSel" aria-label="Guests coming">${Array.from({length: g.allow + 1}, (_, i) => `<option value="${i}" ${i === g.plus ? 'selected' : ''}>${i ? 'Me + ' + i : 'Just me'}</option>`).join('')}</select>
       <button class="yes" id="rYes">Yes, coming</button><button class="no" id="rNo">Can't make it</button></div></div>
     <div class="sec"><h4>Ask the concierge</h4>
-      <div class="chips"><button>Can I bring my wife?</button><button>Where do I park?</button><button>I'm vegetarian</button></div>
+      <div class="chips"><button>Can I bring my wife?</button><button>Where do I park?</button><button>Where do I sit?</button></div>
       <div class="chat" id="cChat"></div>
       <div class="ask"><input id="cQ" placeholder="Type a question" aria-label="Ask the concierge"><button id="cAsk">Send</button></div></div>`;
-  if (!g.chat) g.chat = [{text: `Hi ${first(g.name)}! Ask me anything about the evening.`, who: 'bot'}];
+  if (!g.chat) g.chat = [{text: `Namaste ${first(g.name)}! Ask me anything about the evening.`, who: 'bot'}];
   for (const m of g.chat) bubble($('cChat'), m.text, m.who, m.tools);
   $('held').innerHTML = qrSvg(url(g));
   $('rYes').onclick = () => setRsvp(g, true, +$('plusSel').value, 'guest');
@@ -286,18 +377,19 @@ function setRsvp(g, yes, plus, actor) {
 }
 async function concierge(q) {
   q = (q || '').trim(); if (!q) return;
-  const g = cur; g.chat.push({text: q, who: 'me'}); bubble($('cChat'), q, 'me'); $('cQ').value = '';
+  const g = cur, c = CATS[g.cat]; g.chat.push({text: q, who: 'me'}); bubble($('cChat'), q, 'me'); $('cQ').value = '';
   await sleep(500);
   const l = q.toLowerCase(); let tools = ['getMyInvitation()'], a;
   if (/wife|husband|bring|friend|\+1|plus/.test(l)) {
-    if (g.allow > 0) { tools.push(`updateMyRsvp(attending: true, plusOnes: ${Math.min(1, g.allow)})`); a = `Of course! Your invitation allows +${g.allow}. I've marked you as coming with 1 guest, and your QR now admits both of you.`; setRsvp(g, true, Math.min(1, g.allow), 'agent'); }
-    else { tools.push('addNoteForHost("Requests a +1")'); a = `Your invitation is for you only, so I've passed your request for a +1 to ${EV.host}. You'll get a message once it's confirmed.`; g.note = 'Requests a +1'; log('agent:rsvp-concierge', 'Note · ' + g.name + ': requests +1'); }
-  } else if (/park|car/.test(l)) { tools = ['getEventDetails()']; a = EV.parking; }
-  else if (/veg|diet|allerg|jain|food/.test(l)) { tools.push('addNoteForHost("Vegetarian")'); a = 'Noted, I have told the host you are vegetarian. There will be plenty of veg options.'; g.note = 'Vegetarian'; log('agent:rsvp-concierge', 'Note · ' + g.name + ': vegetarian'); }
+    if (g.allow > 0) { tools.push(`updateMyRsvp(attending: true, plusOnes: 1)`); a = `Of course! Your invitation allows +${g.allow}. I've marked you as coming with 1 guest, and your QR now admits both of you.`; setRsvp(g, true, 1, 'agent'); }
+    else { tools.push('addNoteForHost("Requests a +1")'); a = `Your invitation is for you only, so I've passed your request for a +1 to ${EV.host}.`; g.note = 'Requests a +1'; log('agent:rsvp-concierge', 'Note · ' + g.name + ': requests +1'); }
+  } else if (/sit|seat|table|zone/.test(l)) a = `You're in ${c.zone}. Please use the ${c.lane}.` + (g.cat === 'VVIP' ? ' A personal host will meet you on arrival.' : '');
+  else if (/park|car/.test(l)) { tools = ['getEventDetails()']; a = g.cat === 'VVIP' ? 'Valet parking is arranged for you at the main porch.' : EV.parking; }
+  else if (/veg|diet|allerg|jain|food/.test(l)) { tools.push('addNoteForHost("Vegetarian")'); a = 'Noted, I have told the host you are vegetarian.'; g.note = 'Vegetarian'; log('agent:rsvp-concierge', 'Note · ' + g.name + ': vegetarian'); }
   else if (/time|when|start/.test(l)) { tools = ['getEventDetails()']; a = `It starts ${EV.when} at ${EV.venue}.`; }
   else if (/dress|wear/.test(l)) { tools = ['getEventDetails()']; a = `Dress code is ${EV.dress.toLowerCase()}.`; }
-  else if (/lost|qr|code/.test(l)) { a = 'Your QR is right at the top of this page. Just show this page at the entrance.'; }
-  else if (/can.?t|not coming|cancel/.test(l)) { tools.push('updateMyRsvp(attending: false, plusOnes: 0)'); a = "Sorry you can't make it. I've updated your RSVP. We'll miss you!"; setRsvp(g, false, 0, 'agent'); }
+  else if (/lost|qr|code/.test(l)) a = 'Your QR is right on this invitation. Just show this page at the entrance.';
+  else if (/can.?t|not coming|cancel/.test(l)) { tools.push('updateMyRsvp(attending: false, plusOnes: 0)'); a = "Sorry you can't make it. I've updated your RSVP."; setRsvp(g, false, 0, 'agent'); }
   else { tools.push(`addNoteForHost("${q.slice(0, 40)}")`); a = `I'm not sure about that, so I've passed your question to ${EV.host}.`; g.note = q.slice(0, 60); }
   g.chat.push({text: a, who: 'bot', tools});
   renderAll();
@@ -307,7 +399,9 @@ async function concierge(q) {
 function verdict(r) {
   const v = $('verdict'); v.className = 'verdict on ' + r.o;
   const T = {VALID: '✓ Valid', ALREADY_USED: 'Already used', INVALID: '✕ Invalid', REVOKED: '✕ Replaced'};
-  v.innerHTML = `<h2>${T[r.o]}</h2>${r.g ? `<div class="nm">${esc(r.g.name)}${r.g.plus ? ' +' + r.g.plus : ''}</div>` : ''}${r.g && r.g.vip ? '<span class="pill vip">VIP</span>' : ''}<div>${esc(r.msg)}</div><button id="vBack">Scan next</button>`;
+  const c = r.g && CATS[r.g.cat];
+  v.innerHTML = `<h2>${T[r.o]}</h2>${r.g ? `<div class="tierBig ${r.g.cat}">${c.label}</div><div class="nm">${esc(r.g.name)}${r.g.plus ? ' +' + r.g.plus : ''}</div>` : ''}
+    ${r.o === 'VALID' ? `<div class="send">Send to ${esc(c.zone)}</div>` : ''}<div>${esc(r.msg)}</div><button id="vBack">Scan next</button>`;
   $('vBack').onclick = () => { v.className = 'verdict'; };
 }
 function checkIn(code) {
@@ -317,7 +411,12 @@ function checkIn(code) {
   if (o) { r = {o: 'REVOKED', g: o, msg: 'This code was re-issued. Ask the guest to open their latest link.'}; log(gate, 'Scan rejected · old code for ' + o.name); }
   else if (!g) { r = {o: 'INVALID', msg: 'Not an invitation for this event.'}; log(gate, 'Scan rejected · unknown code'); }
   else if (g.inAt) { r = {o: 'ALREADY_USED', g, msg: `Checked in at ${g.inAt} by ${g.inBy}`}; log(gate, 'Duplicate scan · ' + g.name); }
-  else { g.inAt = now(); g.inBy = gate; r = {o: 'VALID', g, msg: g.rsvp === 'YES' ? 'Welcome! Enjoy the evening.' : 'Welcome! (RSVP was pending)'}; log(gate, 'Checked in · ' + g.name); }
+  else {
+    g.inAt = now(); g.inBy = gate;
+    r = {o: 'VALID', g, msg: g.cat === 'VVIP' ? 'Host has been notified.' : 'Welcome! Enjoy the evening.'};
+    log(gate, `Checked in · ${g.name} (${CATS[g.cat].label})`);
+    if (g.cat === 'VVIP') log('system', `Alert to ${EV.host}: VVIP ${g.name} has arrived`);
+  }
   verdict(r); renderAll();
 }
 $('scanBtn').onclick = () => checkIn(cur.tok);
@@ -330,26 +429,30 @@ async function gateAssist(q) {
   q = (q || '').trim(); if (!q) return; const box = $('gChat'); bubble(box, q, 'me'); $('gQ').value = '';
   await sleep(600);
   const hit = G.find(g => q.toLowerCase().includes(first(g.name).toLowerCase()));
-  if (!hit) { bubble(box, 'CALL HOST. I could not find that name on the list. Ask for the full name or check with the host.', 'bot', [`searchGuests("${q.split(' ')[0]}")`]); return; }
-  const tools = [`searchGuests("${first(hit.name)}")`, `getGuestStatus(${hit.id})`];
+  if (!hit) { bubble(box, 'CALL HOST. That name is not on the list. Ask for the full name.', 'bot', [`searchGuests("${q.split(' ')[0]}")`]); return; }
+  const c = CATS[hit.cat], tools = [`searchGuests("${first(hit.name)}")`, `getGuestStatus(${hit.id})`];
   let a;
   if (/\+1|wife|husband|guest|with/.test(q.toLowerCase())) {
-    a = hit.allow === 0 ? `DENY. ${hit.name}'s invitation has no plus-one.` :
-      hit.inAt ? `ALLOW if they arrived together. ${hit.name} checked in at ${hit.inAt} at ${hit.inBy} with +${hit.plus} confirmed.` :
-      `CALL HOST or wait for ${first(hit.name)}. ${hit.name} has +${hit.allow} allowed but hasn't arrived yet; the +1 should enter with them.`;
+    a = hit.cat === 'VVIP' ? `CALL HOST now. This concerns VVIP ${hit.name}; never turn their party away at the gate.` :
+      hit.allow === 0 ? `DENY. ${hit.name} (${c.label}) has no plus-one on the invitation.` :
+      hit.inAt ? `ALLOW. ${hit.name} (${c.label}) checked in at ${hit.inAt} with +${hit.plus}. Send to ${c.zone}.` :
+      `CALL HOST or wait. ${hit.name} (${c.label}) has +${hit.allow} allowed but hasn't arrived; the +1 should enter with them.`;
   } else a = hit.inAt ? `ALREADY IN. ${hit.name} checked in at ${hit.inAt} (${hit.inBy}). Possible forwarded screenshot.` :
-    `ALLOW. ${hit.name} is on the list (RSVP ${hit.rsvp}). Scan their QR or have the host re-issue it.`;
-  bubble(box, a + '\nI can\'t check anyone in, so the decision is yours.', 'bot', tools);
+    `ALLOW. ${hit.name} is a ${c.label} guest (RSVP ${hit.rsvp}). Seat in ${c.zone}, via ${c.lane}.`;
+  bubble(box, a + '\nI can\'t check anyone in; staff decide.', 'bot', tools);
 }
 $('gAsk').onclick = () => gateAssist($('gQ').value);
 $('gQ').onkeydown = e => { if (e.key === 'Enter') gateAssist($('gQ').value); };
 
+$('tierBtns').innerHTML = KEYS.map(k => `<button class="${k}" data-k="${k}"><b>${CATS[k].label}</b>${esc(CATS[k].zone)}</button>`).join('');
+for (const b of $('tierBtns').querySelectorAll('button')) b.onclick = () => { cur = G.find(g => g.cat === b.dataset.k) || cur; renderAll(); $('who').scrollIntoView({behavior: 'smooth', block: 'center'}); };
+
 /* ---------- host console ---------- */
 const AG = {
-  GUEST_LIST: ['Guest List', 'Turns a messy pasted list into clean guests and flags duplicates.', 'Add: rahul verma 9876500111 +1, Ravi K 98765 43210, Sneha (chief guest) sneha@infy.com'],
-  INVITATION: ['Invitation', 'Writes a personal invite for each guest who has not been sent one. Drafts go to your outbox.', 'Invite everyone not invited yet. Friendly for colleagues, formal for VIPs.'],
+  GUEST_LIST: ['Guest List', 'Turns a messy pasted list into clean guests, assigns tiers and flags duplicates.', 'Add: rahul verma 9876500111 +1, Ravi K 98765 43210, Sneha Kapoor (chief guest), my cousin Arjun'],
+  INVITATION: ['Invitation', 'Writes a personal invite for each guest not yet invited, in a tone matched to their tier. Drafts go to your outbox.', 'Invite everyone not invited yet.'],
   REMINDER: ['Reminder', 'Nudges unopened invitations and pending RSVPs.', 'Remind people who have not opened or replied.'],
-  LIVE_OPS: ['Live Ops', 'Watches arrivals and flags problems at the gates.', 'How are arrivals going?'],
+  LIVE_OPS: ['Live Ops', 'Watches arrivals by tier and flags problems at the gates.', 'How are arrivals going?'],
   WRAP_UP: ['Wrap-up', 'Thank-you and missed-you drafts plus an attendance report.', 'Event is over. Do the follow-ups.']
 };
 let agent = 'INVITATION';
@@ -358,54 +461,60 @@ function renderAgents() {
   for (const b of $('agentBtns').querySelectorAll('button')) b.onclick = () => { agent = b.dataset.k; renderAgents(); };
   $('aDesc').textContent = AG[agent][1]; $('aQ').value = AG[agent][2];
 }
-const draft = (g, kind, body, by) => { OUT.push({id: seq++, g, kind, body, by}); log(by, 'Drafted ' + kind.toLowerCase() + ' · ' + g.name); };
+const inviteText = g => ({
+  VVIP: `Respected ${g.name},\nIt would be our honour to welcome you as Chief Guest at the ${EV.name} on ${EV.when} at ${EV.venue}. A private lounge, valet parking and a personal host await you; please use the VVIP lane at Gate 1. Your personal pass is attached.\nWith warm regards, ${EV.host}`,
+  VIP: `Dear ${g.name},\nIt would be a pleasure to have you at the ${EV.name}, ${EV.when}, ${EV.venue}. We've reserved front-row seating for you, with priority entry. Your personal pass is attached.\nWarm regards, ${EV.host}`,
+  FAMILY: `${first(g.name)}, it just won't be the same without you! Come celebrate the ${EV.name} with us on ${EV.when} at ${EV.venue}. Family tables are kept together. Your pass is in the link. Love, ${EV.host}`,
+  GUEST: `Hi ${first(g.name)}! You're invited to the ${EV.name}, ${EV.when} at ${EV.venue}: dinner, music and awards. Your personal QR pass is in the link; show it at the gate. See you there! ${EV.host}`
+})[g.cat];
+const draft = (g, kind, body, by) => { OUT.push({id: seq++, g, kind, body, by}); log(by, 'Drafted ' + kind.toLowerCase().replace('_', ' ') + ' · ' + g.name); };
 async function runAgent() {
   const box = $('aLog'), q = $('aQ').value.trim(); if (!q) return;
   bubble(box, q, 'me'); const w = bubble(box, 'Working…', 'bot'); const tools = []; const actor = 'agent:' + AG[agent][0].toLowerCase().replace(' ', '-');
-  const step = async t => { tools.push(t); w.textContent = '→ ' + t; await sleep(350); };
+  const step = async t => { tools.push(t); w.textContent = '→ ' + t; await sleep(320); };
   let a = '';
   if (agent === 'INVITATION') {
     await step('getEventDetails()'); await step('listUninvitedGuests()');
-    const list = G.filter(g => !g.inv && !OUT.some(o => o.g === g && o.kind === 'INVITATION'));
-    for (const g of list) {
-      await step(`draftMessage(${g.id}, WHATSAPP, INVITATION, …)`);
-      draft(g, 'INVITATION', g.vip ? `Dear ${g.name},\nIt would be an honour to have you at the ${EV.name} on ${EV.when} at ${EV.venue}. Your personal entry pass is attached; kindly show it at the entrance.\nWarm regards, ${EV.host}` :
-        `Hi ${first(g.name)}! You're invited to the ${EV.name}, ${EV.when} at ${EV.venue}. Dinner, music and awards. Your personal QR pass is in the link; show it at the gate. See you there! – ${EV.host}`, actor);
-    }
-    a = list.length ? `Drafted ${list.length} invitation${list.length > 1 ? 's' : ''} (${list.map(g => first(g.name)).join(', ')}). They're waiting in your outbox for approval.` : 'Everyone already has an invitation.';
+    const list = G.filter(g => !g.inv && !OUT.some(o => o.g === g && o.kind === 'INVITATION')).sort((x, y) => KEYS.indexOf(x.cat) - KEYS.indexOf(y.cat));
+    for (const g of list) { await step(`draftMessage(${g.id}, WHATSAPP, INVITATION, …)  [${CATS[g.cat].label} tone]`); draft(g, 'INVITATION', inviteText(g), actor); }
+    a = list.length ? `Drafted ${list.length} invitation${list.length > 1 ? 's' : ''}, each in its tier's tone: ${list.map(g => `${first(g.name)} (${CATS[g.cat].label})`).join(', ')}. Waiting in your outbox.` : 'Everyone already has an invitation.';
   } else if (agent === 'REMINDER') {
     await step('listInvitedButNotOpened()'); await step('listRsvpPending()');
     const list = G.filter(g => g.inv && !g.inAt && (!g.op || g.rsvp === 'PENDING'));
-    for (const g of list) { await step(`draftMessage(${g.id}, WHATSAPP, REMINDER, …)`); draft(g, 'REMINDER', `Hi ${first(g.name)}, a gentle reminder about the ${EV.name} on ${EV.when}. Could you tap your invite link and let us know if you can make it? Thank you!`, actor); }
-    a = list.length ? `Queued ${list.length} reminder${list.length > 1 ? 's' : ''}: ${list.map(g => g.name + (g.op ? ' (RSVP pending)' : ' (not opened)')).join(', ')}.` : 'No one needs a reminder right now.';
+    for (const g of list) { await step(`draftMessage(${g.id}, WHATSAPP, REMINDER, …)`); draft(g, 'REMINDER', g.cat === 'VVIP' ? `Respected ${g.name}, a gentle reminder of the ${EV.name} on ${EV.when}. We would be grateful to know if you will be able to grace the occasion.` : `Hi ${first(g.name)}, a gentle reminder about the ${EV.name} on ${EV.when}. Could you tap your invite link and let us know if you can make it?`, actor); }
+    a = list.length ? `Queued ${list.length} reminder${list.length > 1 ? 's' : ''}: ${list.map(g => g.name + ' (' + CATS[g.cat].label + ')').join(', ')}.` : 'No one needs a reminder right now.';
   } else if (agent === 'LIVE_OPS') {
-    await step('getLiveStats()'); await step('listPendingVips()'); await step('recentActivity()');
-    const s = stats(), vips = G.filter(g => g.vip && !g.inAt && g.rsvp !== 'NO'), dup = AUD.filter(x => /Duplicate|rejected/.test(x.act)).length;
-    a = `• ${s.arr} of ${s.exp} expected people have arrived (${s.pct}%).\n• Food: plan for about ${s.exp} plates; ${s.exp - s.arr} still to come.\n• VIPs pending: ${vips.length ? vips.map(g => g.name).join(', ') : 'none'}.\n• ${dup ? dup + ' rejected or duplicate scan' + (dup > 1 ? 's' : '') + '. Worth a look at the gate.' : 'No duplicate or invalid scans so far.'}` + (vips.length ? `\nSuggestion: call ${first(vips[0].name)} to check their ETA.` : '');
+    await step('getLiveStats()'); await step('listPendingPriorityGuests()'); await step('recentActivity()');
+    const s = stats(), pend = G.filter(g => (g.cat === 'VVIP' || g.cat === 'VIP') && !g.inAt && g.rsvp !== 'NO'), dup = AUD.filter(x => /Duplicate|rejected/.test(x.act)).length;
+    a = `• ${s.arr} of ${s.exp} expected people have arrived (${s.pct}%).\n• By tier: ${KEYS.map(k => { const c = catStats(k); return `${CATS[k].label} ${c.arr}/${c.exp}`; }).join(', ')}.\n• Still to arrive, top tiers: ${pend.length ? pend.map(g => `${g.name} (${CATS[g.cat].label})`).join(', ') : 'none'}.\n• ${dup ? dup + ' rejected or duplicate scan' + (dup > 1 ? 's' : '') + ', worth a look at the gate.' : 'No duplicate or invalid scans so far.'}` + (pend.some(g => g.cat === 'VVIP') ? `\nSuggestion: call ${pend.find(g => g.cat === 'VVIP').name}'s office for an ETA and keep the VVIP lane clear.` : '');
   } else if (agent === 'WRAP_UP') {
     await step('getEventDetails()'); await step('listAttended()'); await step('listNoShows()');
     const att = G.filter(g => g.inAt), ns = G.filter(g => !g.inAt && g.inv && g.rsvp !== 'NO');
-    for (const g of att) draft(g, 'THANK_YOU', `Thank you for coming to the ${EV.name}, ${first(g.name)}! It was lovely to celebrate the year with you.`, actor);
+    for (const g of att) draft(g, 'THANK_YOU', g.cat === 'VVIP' ? `Respected ${g.name}, thank you for gracing the ${EV.name} as our Chief Guest. Your presence made the evening.` : `Thank you for coming to the ${EV.name}, ${first(g.name)}! It was lovely to celebrate the year with you.`, actor);
     for (const g of ns) draft(g, 'MISSED_YOU', `We missed you at the ${EV.name}, ${first(g.name)}. Hope to see you at the next one!`, actor);
     await step(`draftMessage × ${att.length + ns.length}`);
-    a = `Report: ${G.length} invited, ${att.length} attended, ${ns.length} no-shows (${Math.round(100 * att.length / G.length)}% attendance). Queued ${att.length} thank-you and ${ns.length} missed-you messages for approval.`;
+    a = `Report: ${G.length} invited, ${att.length} attended, ${ns.length} no-shows (${Math.round(100 * att.length / G.length)}% attendance). Queued ${att.length} thank-you and ${ns.length} missed-you messages.`;
   } else {
     await step('listGuests()');
-    const add = [['Rahul Verma', '+91 98765 00111', 1, false], ['Sneha Kapoor', '', 0, true]];
-    for (const [name, phone, allow, vip] of add) {
+    const add = [['Rahul Verma', '+91 98765 00111', 'GUEST', 1], ['Sneha Kapoor', 'sneha@example.com', 'VVIP', 2], ['Arjun Iyer', '+91 98765 00222', 'FAMILY', 2]];
+    for (const [name, phone, cat, allow] of add) {
       if (G.some(g => g.name === name)) continue;
-      await step(`addGuest("${name}", plusOnes: ${allow}, vip: ${vip})`);
-      G.push({id: G.length + 1, name, phone: phone || 'sneha@infy.com', allow, plus: 0, rsvp: 'PENDING', inv: false, op: false, vip, tok: tok(), old: null, inAt: null, inBy: null, note: ''});
-      log(actor, 'Added guest · ' + name);
+      await step(`addGuest("${name}", category: ${cat}, plusOnes: ${allow})`);
+      G.push({id: G.length + 1, name, phone, cat, allow, plus: 0, rsvp: 'PENDING', inv: false, op: false, tok: tok(), old: null, inAt: null, inBy: null, note: ''});
+      log(actor, `Added guest · ${name} (${CATS[cat].label})`);
     }
     await step('findPossibleDuplicates()');
-    a = 'Added Rahul Verma (+1 allowed) and Sneha Kapoor (marked VIP as chief guest).\nSkipped “Ravi K 98765 43210”: same phone as Ravi Kumar, who is already on the list.';
+    a = 'Added Rahul Verma (Guest, +1), Sneha Kapoor (VVIP: chief guest) and Arjun Iyer (Family: "cousin").\nSkipped "Ravi K 98765 43210": same phone as Ravi Kumar, already on the list.';
   }
   w.remove(); bubble(box, a, 'bot', tools); renderAll();
 }
 $('aRun').onclick = runAgent;
 $('aQ').onkeydown = e => { if (e.key === 'Enter') runAgent(); };
 
+function catStats(k) {
+  const in_ = G.filter(g => g.cat === k);
+  return {n: in_.length, exp: in_.filter(g => g.rsvp !== 'NO').reduce((s, g) => s + 1 + g.plus, 0), arr: in_.filter(g => g.inAt).reduce((s, g) => s + 1 + g.plus, 0)};
+}
 function stats() {
   const exp = G.filter(g => g.rsvp !== 'NO').reduce((s, g) => s + 1 + g.plus, 0);
   const arr = G.filter(g => g.inAt).reduce((s, g) => s + 1 + g.plus, 0);
@@ -416,13 +525,23 @@ function renderHost() {
   $('stats').innerHTML = [['Invited', G.filter(g => g.inv).length + ' / ' + G.length], ['Opened', G.filter(g => g.op).length], ['Attending', G.filter(g => g.rsvp === 'YES').length], ['Pending RSVP', G.filter(g => g.rsvp === 'PENDING').length]]
     .map(([k, v]) => `<div class="st"><span>${k}</span><b>${v}</b></div>`).join('') +
     `<div class="st hi"><span>Arrived (incl. +1s)</span><b>${s.arr} / ${s.exp}</b><div class="bar"><i style="width:${s.pct}%"></i></div></div>`;
-  $('gTable').innerHTML = G.map(g => `<tr><td><b>${esc(g.name)}</b> ${g.vip ? '<span class="pill vip">VIP</span>' : ''}<div class="sub">${esc(g.phone)}${g.note ? ' · ' + esc(g.note) : ''}</div></td>
+  $('byCat').innerHTML = KEYS.map(k => { const c = catStats(k); const p = c.exp ? Math.round(100 * c.arr / c.exp) : 0;
+    return `<div class="cat">${tp(k)}<div class="track"><i style="width:${p}%;background:${CATS[k].color}"></i></div><span class="n">${c.arr} / ${c.exp}</span></div>`; }).join('');
+  $('filt').innerHTML = ['ALL', ...KEYS].map(k => `<button data-f="${k}" aria-pressed="${k === filter}">${k === 'ALL' ? 'All ' + G.length : CATS[k].label + ' ' + G.filter(g => g.cat === k).length}</button>`).join('');
+  for (const b of $('filt').querySelectorAll('button')) b.onclick = () => { filter = b.dataset.f; renderHost(); };
+  const rows = G.filter(g => filter === 'ALL' || g.cat === filter).sort((x, y) => KEYS.indexOf(x.cat) - KEYS.indexOf(y.cat));
+  $('gTable').innerHTML = rows.map(g => `<tr><td><b>${esc(g.name)}</b><div class="sub">${esc(g.phone)}${g.note ? ' · ' + esc(g.note) : ''}</div></td>
+    <td><select data-c="${g.id}" aria-label="Tier for ${esc(g.name)}">${KEYS.map(k => `<option value="${k}" ${k === g.cat ? 'selected' : ''}>${CATS[k].label}</option>`).join('')}</select></td>
     <td><span class="pill ${g.rsvp === 'YES' ? 'ok' : g.rsvp === 'NO' ? 'bad' : 'warn'}">${g.rsvp === 'YES' ? 'Yes' : g.rsvp === 'NO' ? 'No' : 'Pending'}${g.plus ? ' +' + g.plus : ''}</span></td>
     <td>${g.op ? 'Opened' : g.inv ? 'Sent' : '<span class="sub">Not sent</span>'}</td>
     <td>${g.inAt ? `<span class="pill ok">In ${esc(g.inAt)}</span>` : ''}</td>
     <td><button data-v="${g.id}">View invite</button></td></tr>`).join('');
   for (const b of $('gTable').querySelectorAll('button')) b.onclick = () => { cur = G.find(g => g.id === +b.dataset.v); renderAll(); $('who').scrollIntoView({behavior: 'smooth', block: 'center'}); };
-  $('outbox').innerHTML = OUT.length ? OUT.map(m => `<div class="ob"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(m.g.name)}</b><span class="pill">WhatsApp · ${m.kind.replace('_', ' ').toLowerCase()}</span></div>
+  for (const sel of $('gTable').querySelectorAll('select')) sel.onchange = () => {
+    const g = G.find(x => x.id === +sel.dataset.c); g.cat = sel.value; g.allow = Math.max(g.allow, {VVIP: 2, VIP: 1, FAMILY: 2, GUEST: 0}[g.cat]);
+    log('host', `Tier changed · ${g.name} → ${CATS[g.cat].label}`); cur = g; renderAll();
+  };
+  $('outbox').innerHTML = OUT.length ? OUT.map(m => `<div class="ob"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b>${esc(m.g.name)}</b> ${tp(m.g.cat)}</span><span class="pill">WhatsApp · ${m.kind.replace('_', ' ').toLowerCase()}</span></div>
       <p>${esc(m.body)}</p><div class="act"><button class="ap" data-a="${m.id}">Approve & send</button><button class="rj" data-r="${m.id}">Reject</button></div></div>`).join('') +
     (OUT.length > 1 ? `<button class="ap" id="apAll" style="background:var(--plum);color:#fff">Approve all ${OUT.length}</button>` : '') : '<p class="empty">Nothing waiting. Run the Invitation or Reminder agent.</p>';
   for (const b of $('outbox').querySelectorAll('[data-a]')) b.onclick = () => decide(+b.dataset.a, true);
@@ -433,13 +552,13 @@ function renderHost() {
 function decide(id, ok, quiet) {
   const i = OUT.findIndex(m => m.id === id); if (i < 0) return; const m = OUT[i]; OUT.splice(i, 1);
   if (ok && m.kind === 'INVITATION') m.g.inv = true;
-  log('host', (ok ? 'Sent ' : 'Rejected ') + m.kind.toLowerCase() + ' · ' + m.g.name);
+  log('host', (ok ? 'Sent ' : 'Rejected ') + m.kind.toLowerCase().replace('_', ' ') + ' · ' + m.g.name);
   if (!quiet) renderAll();
 }
 function renderAll() { renderWho(); renderGuest(); renderHost(); }
 $('who').onchange = () => { cur = G.find(g => g.id === +$('who').value); renderAll(); };
 
-log('Gate 1', 'Checked in · Meena Iyer'); log('Gate 2', 'Checked in · Farhan Ali');
+log('Gate 1', 'Checked in · Meena Iyer (Family)'); log('Gate 2', 'Checked in · Farhan Ali (Guest)');
 renderAgents(); renderAll();
 }
 </script>

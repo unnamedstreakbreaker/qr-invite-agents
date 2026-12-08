@@ -29,13 +29,13 @@
         </div>
         <div class="chat" id="chat"></div>
         <div class="row">
-          <textarea id="q" placeholder="e.g. Invite everyone. Friends casual, VIPs formal."></textarea>
+          <textarea id="q" placeholder="e.g. Invite everyone. Tone by tier: VVIP most formal."></textarea>
           <button class="accent" onclick="ask()">Run agent</button>
         </div>
       </div>
       <div class="card">
         <h2>Guests</h2>
-        <table><thead><tr><th>Name</th><th>RSVP</th><th>Invite</th><th>Gate</th><th></th></tr></thead><tbody id="guests"></tbody></table>
+        <table><thead><tr><th>Name</th><th>Tier</th><th>RSVP</th><th>Invite</th><th>Gate</th><th></th></tr></thead><tbody id="guests"></tbody></table>
       </div>
     </div>
     <div>
@@ -57,7 +57,7 @@ const HINTS = {
   INVITATION: 'Drafts a personal invite per guest for your approval',
   REMINDER: 'Nudges unopened invites and pending RSVPs',
   GATE_ASSIST: 'Advice on gate exceptions (never checks anyone in)',
-  LIVE_OPS: 'Live arrivals, VIPs pending, problems',
+  LIVE_OPS: 'Live arrivals by tier, VVIPs/VIPs pending, problems',
   WRAP_UP: 'Thank-you and missed-you drafts plus a report'
 };
 $('key').value = localStorage.getItem('staffKey') || '';
@@ -92,7 +92,8 @@ async function refresh() {
     ['Arrived', `${s.arrivedHeadcount} / ${s.expectedHeadcount}`], ['Arrival', pct + '%']]
     .map(([k, v]) => `<div class="stat"><span class="muted">${k}</span><b>${v}</b></div>`).join('');
   $('guests').innerHTML = g.map(({guest: x, inviteUrl}) => `<tr>
-    <td>${esc(x.name)} ${x.vip ? '<span class="pill warn">VIP</span>' : ''}<div class="muted">${esc(x.phone || x.email || '')}${x.note ? ' · ' + esc(x.note) : ''}</div></td>
+    <td>${esc(x.name)}<div class="muted">${esc(x.phone || x.email || '')}${x.note ? ' · ' + esc(x.note) : ''}</div></td>
+    <td><select style="width:auto;padding:4px 6px" onchange="setTier(${x.id}, this.value)">${['VVIP','VIP','FAMILY','GUEST'].map(c => `<option ${c === x.category ? 'selected' : ''} value="${c}">${c === 'FAMILY' ? 'Family' : c === 'GUEST' ? 'Guest' : c}</option>`).join('')}</select></td>
     <td><span class="pill ${x.rsvp === 'YES' ? 'ok' : x.rsvp === 'NO' ? 'bad' : ''}">${x.rsvp}${x.plusOnesConfirmed ? ' +' + x.plusOnesConfirmed : ''}</span></td>
     <td>${x.openedAt ? 'Opened' : x.invitedAt ? 'Sent' : '<span class="muted">Not sent</span>'}</td>
     <td>${x.checkedInAt ? '<span class="pill ok">In ' + new Date(x.checkedInAt).toLocaleTimeString([], {timeStyle: 'short'}) + '</span>' : ''}</td>
@@ -107,6 +108,7 @@ async function refresh() {
   $('audit').innerHTML = a.slice(0, 15).map(x => `<div style="padding:4px 0;border-bottom:1px solid var(--line)">
     <span class="muted">${new Date(x.at).toLocaleTimeString([], {timeStyle: 'short'})}</span> <b>${esc(x.actor)}</b> ${esc(x.action)} ${esc(x.detail || '')}</div>`).join('');
 }
+async function setTier(id, c) { await post(`/api/host/guests/${id}/category`, {category: c}); refresh(); }
 async function decide(id, what) { await post(`/api/host/outbox/${id}/${what}`); refresh(); }
 async function approveAll() { for (const id of window._pending) await post(`/api/host/outbox/${id}/approve`); refresh(); }
 

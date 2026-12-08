@@ -24,6 +24,12 @@ public class MessagingTools {
         this.actor = actor;
     }
 
+    @Tool(description = "Guests in one category (VVIP, VIP, FAMILY or GUEST)")
+    public List<GuestView> listGuestsInCategory(@ToolParam(description = "VVIP, VIP, FAMILY or GUEST") String category) {
+        com.sivamani.qrinvite.domain.GuestCategory c = com.sivamani.qrinvite.domain.GuestCategory.parse(category);
+        return filter(g -> g.category == c);
+    }
+
     @Tool(description = "Guests who have not been sent an invitation yet")
     public List<GuestView> listUninvitedGuests() {
         return filter(g -> g.invitedAt == null && !g.revoked);

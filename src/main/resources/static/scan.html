@@ -64,7 +64,7 @@ async function onScan(text) {
   box.className = 'result ' + (d.outcome || 'INVALID');
   const title = {VALID: '✓ VALID', ALREADY_USED: '⚠ ALREADY USED', INVALID: '✕ INVALID', REVOKED: '✕ REPLACED', WRONG_EVENT: '✕ WRONG EVENT'}[d.outcome] || '✕ ERROR';
   const when = d.checkedInAt ? new Date(d.checkedInAt).toLocaleTimeString() : '';
-  box.innerHTML = `<h1>${title}</h1><p style="font-size:20px">${d.guestName || ''}${d.plusOnes ? ' +' + d.plusOnes : ''}${d.vip ? ' · VIP' : ''}</p>
+  box.innerHTML = `<h1>${title}</h1><p style="font-size:20px">${d.guestName || ''}${d.plusOnes ? ' +' + d.plusOnes : ''}</p>${d.categoryLabel ? `<p style="font-size:26px;font-weight:800;margin:4px 0">${d.categoryLabel}</p><p>Send to ${d.zone} · ${d.lane}</p>` : ''}
     <p>${d.outcome === 'ALREADY_USED' ? `Checked in at ${when} by ${d.checkedInBy}` : (d.message || d.error || '')}</p>`;
   if (navigator.vibrate) navigator.vibrate(d.outcome === 'VALID' ? 80 : [80, 60, 80]);
   setTimeout(() => { busy = false; }, 2500);

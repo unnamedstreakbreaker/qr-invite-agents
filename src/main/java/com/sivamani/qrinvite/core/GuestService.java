@@ -1,6 +1,7 @@
 package com.sivamani.qrinvite.core;
 
 import com.sivamani.qrinvite.domain.Guest;
+import com.sivamani.qrinvite.domain.GuestCategory;
 import com.sivamani.qrinvite.repo.GuestRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,22 +23,32 @@ public class GuestService {
         this.audit = audit;
     }
 
+    /** plusOnesAllowed &lt; 0 means "use the category's default". */
     @Transactional
-    public Guest add(Long eventId, String name, String phone, String email, int plusOnesAllowed, boolean vip, String actor) {
+    public Guest add(Long eventId, String name, String phone, String email, int plusOnesAllowed,
+                     GuestCategory category, String actor) {
         Guest g = new Guest();
         g.eventId = eventId;
         g.name = name.trim();
         g.phone = normalisePhone(phone);
         g.email = email == null || email.isBlank() ? null : email.trim().toLowerCase();
-        g.plusOnesAllowed = Math.max(0, plusOnesAllowed);
-        g.vip = vip;
+        g.category = category == null ? GuestCategory.GUEST : category;
+        g.plusOnesAllowed = plusOnesAllowed < 0 ? g.category.defaultPlusOnes : plusOnesAllowed;
         g.token = tokens.newToken();
         Guest saved = guests.save(g);
-        audit.record(eventId, actor, "GUEST_ADDED", saved.name);
+        audit.record(eventId, actor, "GUEST_ADDED", saved.name + " (" + saved.category.label + ")");
         return saved;
     }
 
-    /** CSV columns: name,phone,email,plusOnes,vip  (header row optional). */
+    @Transactional
+    public Guest setCategory(Long guestId, GuestCategory category, String actor) {
+        Guest g = get(guestId);
+        g.category = category;
+        audit.record(g.eventId, actor, "CATEGORY", g.name + " -> " + category.label);
+        return guests.save(g);
+    }
+
+    /** CSV columns: name,phone,email,plusOnes,category (VVIP/VIP/Family/Guest). Header row optional; blank plusOnes = tier default. */
     @Transactional
     public List<Guest> importCsv(Long eventId, String csv, String actor) {
         List<Guest> added = new ArrayList<>();
@@ -48,9 +59,9 @@ public class GuestService {
             if (name.isEmpty()) continue;
             String phone = c.length > 1 ? c[1] : null;
             String email = c.length > 2 ? c[2] : null;
-            int plus = c.length > 3 && !c[3].isBlank() ? Integer.parseInt(c[3].trim()) : 0;
-            boolean vip = c.length > 4 && c[4].trim().equalsIgnoreCase("true");
-            added.add(add(eventId, name, phone, email, plus, vip, actor));
+            int plus = c.length > 3 && !c[3].isBlank() ? Integer.parseInt(c[3].trim()) : -1;
+            GuestCategory cat = GuestCategory.parse(c.length > 4 ? c[4] : null);
+            added.add(add(eventId, name, phone, email, plus, cat, actor));
         }
         return added;
     }

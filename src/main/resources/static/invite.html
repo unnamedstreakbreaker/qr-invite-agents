@@ -5,20 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your invitation</title>
   <link rel="stylesheet" href="/app.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    .inv{position:relative;overflow:hidden;border-radius:24px;padding:22px 18px 18px;text-align:center;color:#fff;margin-bottom:16px}
+    .inv.VVIP{background:radial-gradient(120% 60% at 50% 0%,#3a2d0e,#0b0a0f 62%);box-shadow:inset 0 0 0 1.5px #c9a43a,inset 0 0 0 7px #0b0a0f,inset 0 0 0 8px rgba(201,164,58,.45)}
+    .inv.VIP{background:linear-gradient(165deg,#6a1f7a,#2a0f3d 72%);box-shadow:inset 0 0 0 1.5px rgba(255,205,100,.55)}
+    .inv.FAMILY{background:linear-gradient(172deg,#ffa21f,#f0541a 78%)}
+    .inv.GUEST{background:linear-gradient(165deg,#2f4cf0,#4b18b8 82%)}
+    .tier{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.16em;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35)}
+    .VVIP .tier{background:linear-gradient(100deg,#9c7424,#f8e08e,#b8892c);color:#1a1405;border:0}
+    .nm{font:700 30px/1.1 Cinzel,Georgia,serif;margin:8px 0 4px}
+    .VVIP .nm{background:linear-gradient(100deg,#9c7424,#f8e08e 30%,#c7972f 55%,#fff3c4 75%,#a77c25);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .ev{font:600 15px/1.3 Cinzel,Georgia,serif}
+    .when{font-size:22px;font-weight:800;margin:12px 0 2px}
+    .perks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;text-align:left}
+    .perks div{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);border-radius:11px;padding:7px 9px;font-size:12px}
+    .perks b{display:block;font-size:14px}
+    .perf{border-top:2px dashed rgba(255,255,255,.35);margin:16px -18px 0}
+    .inv .qr{border:0;background:#fff;padding:8px;width:210px;height:210px}
+    .VVIP .qr{box-shadow:0 0 0 3px #c9a43a,0 0 26px rgba(248,224,142,.4)}
+  </style>
 </head>
 <body>
 <div class="wrap narrow">
   <div id="error" class="card hidden"></div>
   <div id="invite" class="hidden">
-    <div class="card" style="text-align:center">
-      <p class="muted" id="hostLine"></p>
-      <h1 id="eventName"></h1>
-      <p>Dear <b id="guestName"></b>, you're invited.</p>
-      <p id="when"></p>
-      <p><a id="mapLink" target="_blank" rel="noopener"></a></p>
-      <p class="muted" id="dress"></p>
+    <div class="inv" id="inv">
+      <span class="tier" id="tier"></span>
+      <p class="muted" id="hostLine" style="color:inherit;opacity:.88;margin:12px 0 2px"></p>
+      <div class="ev" id="eventName"></div>
+      <div class="nm" id="guestName"></div>
+      <div class="when" id="when"></div>
+      <div><a id="mapLink" target="_blank" rel="noopener" style="color:inherit"></a> <span id="dress"></span></div>
+      <div class="perks"><div>Seating<b id="zone"></b></div><div>Entry<b id="lane"></b></div></div>
+      <div class="perf"></div>
       <img class="qr" id="qr" alt="Your entry QR code">
-      <p class="muted">Show this QR at the entrance. It admits <b id="admits"></b>.</p>
+      <p style="margin:4px 0 10px">Show this at the entrance · admits <b id="admits"></b></p>
       <span class="pill" id="status"></span>
     </div>
 
@@ -53,12 +75,16 @@ async function load() {
 }
 function render(d) {
   $('invite').classList.remove('hidden');
-  $('hostLine').textContent = d.event.host ? `${d.event.host} invites you to` : '';
+  const LEAD = {VVIP: 'requests the honour of your presence at the', VIP: 'requests the pleasure of your company at the', FAMILY: "can't celebrate without you. Join us for the", GUEST: 'would love to see you at the'};
+  $('inv').className = 'inv ' + d.category;
+  $('tier').textContent = d.category === 'VVIP' ? 'VVIP · CHIEF GUEST' : d.categoryLabel.toUpperCase();
+  $('zone').textContent = d.zone; $('lane').textContent = d.lane;
+  $('hostLine').textContent = (d.event.host || 'You are invited') + ' ' + (LEAD[d.category] || '');
   $('eventName').textContent = d.event.name;
   $('guestName').textContent = d.guestName;
   $('when').textContent = d.event.startsAt ? new Date(d.event.startsAt).toLocaleString([], {dateStyle: 'full', timeStyle: 'short'}) : '';
   $('mapLink').textContent = d.event.venue || ''; $('mapLink').href = d.event.mapUrl || '#';
-  $('dress').textContent = d.event.dressCode ? `Dress code: ${d.event.dressCode}` : '';
+  $('dress').textContent = d.event.dressCode ? `· ${d.event.dressCode}` : '';
   $('qr').src = `/api/invite/${token}/qr.png`;
   $('admits').textContent = d.plusOnesConfirmed > 0 ? `you + ${d.plusOnesConfirmed}` : 'you';
   const s = d.checkedIn ? ['Checked in', 'ok'] : d.rsvp === 'YES' ? ['Attending', 'ok'] : d.rsvp === 'NO' ? ['Not attending', 'bad'] : ['RSVP pending', 'warn'];

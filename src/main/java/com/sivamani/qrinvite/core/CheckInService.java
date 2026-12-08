@@ -1,6 +1,7 @@
 package com.sivamani.qrinvite.core;
 
 import com.sivamani.qrinvite.domain.Guest;
+import com.sivamani.qrinvite.domain.GuestCategory;
 import com.sivamani.qrinvite.repo.GuestRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,10 +18,17 @@ public class CheckInService {
 
     public enum Outcome { VALID, ALREADY_USED, INVALID, REVOKED, WRONG_EVENT }
 
-    public record Result(Outcome outcome, String guestName, int plusOnes, boolean vip,
+    /** category, zone and lane tell gate staff where to send the guest. */
+    public record Result(Outcome outcome, String guestName, int plusOnes, GuestCategory category,
+                         String categoryLabel, String zone, String lane,
                          Instant checkedInAt, String checkedInBy, String message) {
         static Result invalid(String message) {
-            return new Result(Outcome.INVALID, null, 0, false, null, null, message);
+            return new Result(Outcome.INVALID, null, 0, null, null, null, null, null, null, message);
+        }
+
+        static Result of(Outcome o, Guest g, int plusOnes, Instant at, String by, String message) {
+            GuestCategory c = g.category == null ? GuestCategory.GUEST : g.category;
+            return new Result(o, g.name, plusOnes, c, c.label, c.zone, c.lane, at, by, message);
         }
     }
 
@@ -44,23 +52,23 @@ public class CheckInService {
         }
         Guest g = found.get();
         if (!g.eventId.equals(eventId)) {
-            return new Result(Outcome.WRONG_EVENT, g.name, 0, false, null, null, "Invitation is for a different event");
+            return Result.of(Outcome.WRONG_EVENT, g, 0, null, null, "Invitation is for a different event");
         }
         if (g.revoked) {
             audit.record(eventId, gate, "CHECKIN_REVOKED", g.name);
-            return new Result(Outcome.REVOKED, g.name, 0, false, null, null, "This code was replaced or cancelled");
+            return Result.of(Outcome.REVOKED, g, 0, null, null, "This code was replaced or cancelled");
         }
 
         Instant now = Instant.now();
         int updated = guests.markCheckedIn(token, eventId, now, gate);
         if (updated == 1) {
             audit.record(eventId, gate, "CHECKIN_OK", g.name);
-            return new Result(Outcome.VALID, g.name, g.plusOnesConfirmed, g.vip, now, gate,
+            return Result.of(Outcome.VALID, g, g.plusOnesConfirmed, now, gate,
                     "Welcome " + g.name + (g.plusOnesConfirmed > 0 ? " (+" + g.plusOnesConfirmed + ")" : ""));
         }
         Guest current = guests.findByToken(token).orElse(g);
         audit.record(eventId, gate, "CHECKIN_DUPLICATE", g.name);
-        return new Result(Outcome.ALREADY_USED, current.name, current.plusOnesConfirmed, current.vip,
+        return Result.of(Outcome.ALREADY_USED, current, current.plusOnesConfirmed,
                 current.checkedInAt, current.checkedInBy, "Already checked in");
     }
 }

@@ -2,6 +2,7 @@ package com.sivamani.qrinvite.config;
 
 import com.sivamani.qrinvite.core.GuestService;
 import com.sivamani.qrinvite.domain.Event;
+import com.sivamani.qrinvite.domain.GuestCategory;
 import com.sivamani.qrinvite.repo.EventRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,11 +41,12 @@ public class DemoData implements CommandLineRunner {
         events.save(e);
 
         String actor = "seed";
-        guests.add(e.id, "Ravi Kumar", "9876543210", "ravi@example.com", 1, false, actor);
-        guests.add(e.id, "Priya Sharma", "9876500001", "priya@example.com", 1, false, actor);
-        guests.add(e.id, "Anil Reddy", "9876500002", null, 0, true, actor);
-        guests.add(e.id, "Meena Iyer", "9876500003", "meena@example.com", 2, false, actor);
-        guests.add(e.id, "Kiran Rao", null, "kiran@example.com", 0, false, actor);
-        log.info("Seeded demo event #{} with 5 guests. Open /host.html (staff key: STAFF_KEY env var)", e.id);
+        guests.add(e.id, "Dr. Anil Reddy", "9876500002", null, -1, GuestCategory.VVIP, actor);
+        guests.add(e.id, "Lakshmi Devi", "9876500005", "lakshmi@example.com", -1, GuestCategory.VIP, actor);
+        guests.add(e.id, "Meena Iyer", "9876500003", "meena@example.com", -1, GuestCategory.FAMILY, actor);
+        guests.add(e.id, "Ravi Kumar", "9876543210", "ravi@example.com", 1, GuestCategory.GUEST, actor);
+        guests.add(e.id, "Priya Sharma", "9876500001", "priya@example.com", 1, GuestCategory.GUEST, actor);
+        guests.add(e.id, "Kiran Rao", null, "kiran@example.com", -1, GuestCategory.GUEST, actor);
+        log.info("Seeded demo event #{} with 6 guests across VVIP, VIP, Family and Guest. Open /host.html (staff key: STAFF_KEY env var)", e.id);
     }
 }

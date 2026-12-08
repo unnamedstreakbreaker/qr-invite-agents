@@ -25,7 +25,7 @@ public class GateTools {
         return deps.guests().search(eventId, name).stream().map(GuestView::of).toList();
     }
 
-    @Tool(description = "Full status of one guest: RSVP, allowed and confirmed plus-ones, whether and when they checked in, notes")
+    @Tool(description = "Full status of one guest: category, seating zone, RSVP, allowed and confirmed plus-ones, whether and when they checked in, notes")
     public GuestView getGuestStatus(@ToolParam(description = "Guest id") Long guestId) {
         Guest g = deps.guestInEvent(guestId, eventId);
         return GuestView.of(g);

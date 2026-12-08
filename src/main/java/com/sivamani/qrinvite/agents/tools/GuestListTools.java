@@ -2,6 +2,7 @@ package com.sivamani.qrinvite.agents.tools;
 
 import com.sivamani.qrinvite.agents.tools.AgentDeps.GuestView;
 import com.sivamani.qrinvite.domain.Guest;
+import com.sivamani.qrinvite.domain.GuestCategory;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 
@@ -26,9 +27,17 @@ public class GuestListTools {
             @ToolParam(description = "Full name, properly capitalised") String name,
             @ToolParam(description = "Mobile number; 10-digit Indian numbers are fine", required = false) String phone,
             @ToolParam(description = "Email address", required = false) String email,
-            @ToolParam(description = "How many extra people this guest may bring (0 if not stated)") int plusOnesAllowed,
-            @ToolParam(description = "True for VIPs such as managers, chief guests, elders") boolean vip) {
-        return GuestView.of(deps.guests().add(eventId, name, phone, email, plusOnesAllowed, vip, actor));
+            @ToolParam(description = "Extra people this guest may bring; -1 if not stated (uses the category default)") int plusOnesAllowed,
+            @ToolParam(description = "VVIP, VIP, FAMILY or GUEST") String category) {
+        return GuestView.of(deps.guests().add(eventId, name, phone, email, plusOnesAllowed,
+                GuestCategory.parse(category), actor));
+    }
+
+    @Tool(description = "Change an existing guest's category (VVIP, VIP, FAMILY or GUEST)")
+    public GuestView setCategory(@ToolParam(description = "Guest id") Long guestId,
+                                 @ToolParam(description = "VVIP, VIP, FAMILY or GUEST") String category) {
+        deps.guestInEvent(guestId, eventId);
+        return GuestView.of(deps.guests().setCategory(guestId, GuestCategory.parse(category), actor));
     }
 
     @Tool(description = "List every guest already on the event's list")

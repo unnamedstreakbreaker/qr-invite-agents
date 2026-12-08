@@ -34,7 +34,8 @@ public class GuestController {
         return "forward:/invite.html";
     }
 
-    public record InviteView(String guestName, int plusOnesAllowed, int plusOnesConfirmed, String rsvp,
+    public record InviteView(String guestName, String category, String categoryLabel, String zone, String lane,
+                             int plusOnesAllowed, int plusOnesConfirmed, String rsvp,
                              boolean checkedIn, EventInfoTools.EventDetails event, String inviteUrl) {
     }
 
@@ -45,7 +46,8 @@ public class GuestController {
         if (g.revoked) throw new IllegalStateException("This invitation has been replaced. Please use your latest link.");
         guests.markOpened(g);
         Event e = events.findById(g.eventId).orElseThrow();
-        return new InviteView(g.name, g.plusOnesAllowed, g.plusOnesConfirmed, g.rsvp.name(), g.checkedInAt != null,
+        return new InviteView(g.name, g.category.name(), g.category.label, g.category.zone, g.category.lane,
+                g.plusOnesAllowed, g.plusOnesConfirmed, g.rsvp.name(), g.checkedInAt != null,
                 new EventInfoTools.EventDetails(e.name, e.hostName, e.startsAt == null ? null : e.startsAt.toString(),
                         e.venue, e.mapUrl, e.dressCode, e.description),
                 qr.inviteUrl(token));

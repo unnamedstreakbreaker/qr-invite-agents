@@ -28,6 +28,15 @@ class TokenServiceTest {
     }
 
     @Test
+    void parsesCategoriesLeniently() {
+        assertThat(com.sivamani.qrinvite.domain.GuestCategory.parse("v.v.i.p")).isEqualTo(com.sivamani.qrinvite.domain.GuestCategory.VVIP);
+        assertThat(com.sivamani.qrinvite.domain.GuestCategory.parse("VIP")).isEqualTo(com.sivamani.qrinvite.domain.GuestCategory.VIP);
+        assertThat(com.sivamani.qrinvite.domain.GuestCategory.parse("true")).isEqualTo(com.sivamani.qrinvite.domain.GuestCategory.VIP);
+        assertThat(com.sivamani.qrinvite.domain.GuestCategory.parse("Family")).isEqualTo(com.sivamani.qrinvite.domain.GuestCategory.FAMILY);
+        assertThat(com.sivamani.qrinvite.domain.GuestCategory.parse("")).isEqualTo(com.sivamani.qrinvite.domain.GuestCategory.GUEST);
+    }
+
+    @Test
     void normalisesIndianPhoneNumbers() {
         assertThat(GuestService.normalisePhone("98765 43210")).isEqualTo("+919876543210");
         assertThat(GuestService.normalisePhone("09876543210")).isEqualTo("+919876543210");
