@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gate scanner</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+<div class="wrap narrow">
+  <h1>Gate scanner</h1>
+  <p class="muted">Point the camera at a guest's QR. Results appear instantly.</p>
+
+  <div class="card" id="setup">
+    <div class="row" style="flex-direction:column;align-items:stretch">
+      <input id="key" type="password" placeholder="Staff key">
+      <select id="event"></select>
+      <input id="gate" placeholder="Gate name, e.g. Gate 1" value="Gate 1">
+      <button onclick="start()">Start scanning</button>
+    </div>
+  </div>
+
+  <div id="reader" class="card"></div>
+  <div id="result" class="result hidden"></div>
+
+  <div class="card">
+    <h2>Problem at the gate? Ask Gate Assist</h2>
+    <div class="chat" id="chat"></div>
+    <div class="row">
+      <input id="q" placeholder="Says she's Priya's +1 but has no QR" onkeydown="if(event.key==='Enter')ask()">
+      <button onclick="ask()">Ask</button>
+    </div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+$('key').value = localStorage.getItem('staffKey') || '';
+const H = () => ({'Content-Type': 'application/json', 'X-Staff-Key': $('key').value});
+let scanner, busy = false;
+
+async function loadEvents() {
+  if (!$('key').value) return;
+  const r = await fetch('/api/host/events', {headers: H()}); if (!r.ok) return;
+  const ev = await r.json();
+  $('event').innerHTML = ev.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+}
+$('key').addEventListener('change', () => { localStorage.setItem('staffKey', $('key').value); loadEvents(); });
+loadEvents();
+
+async function start() {
+  localStorage.setItem('staffKey', $('key').value);
+  await loadEvents();
+  $('setup').classList.add('hidden');
+  scanner = new Html5Qrcode('reader');
+  scanner.start({facingMode: 'environment'}, {fps: 10, qrbox: 240}, onScan);
+}
+async function onScan(text) {
+  if (busy) return; busy = true;
+  const r = await fetch('/api/gate/checkin', {method: 'POST', headers: H(),
+    body: JSON.stringify({eventId: +$('event').value, code: text, gate: $('gate').value})});
+  const d = await r.json();
+  const box = $('result');
+  box.className = 'result ' + (d.outcome || 'INVALID');
+  const title = {VALID: '✓ VALID', ALREADY_USED: '⚠ ALREADY USED', INVALID: '✕ INVALID', REVOKED: '✕ REPLACED', WRONG_EVENT: '✕ WRONG EVENT'}[d.outcome] || '✕ ERROR';
+  const when = d.checkedInAt ? new Date(d.checkedInAt).toLocaleTimeString() : '';
+  box.innerHTML = `<h1>${title}</h1><p style="font-size:20px">${d.guestName || ''}${d.plusOnes ? ' +' + d.plusOnes : ''}${d.vip ? ' · VIP' : ''}</p>
+    <p>${d.outcome === 'ALREADY_USED' ? `Checked in at ${when} by ${d.checkedInBy}` : (d.message || d.error || '')}</p>`;
+  if (navigator.vibrate) navigator.vibrate(d.outcome === 'VALID' ? 80 : [80, 60, 80]);
+  setTimeout(() => { busy = false; }, 2500);
+}
+function bubble(text, who) {
+  const el = document.createElement('div'); el.className = 'msg ' + who; el.textContent = text;
+  $('chat').appendChild(el); $('chat').scrollTop = 1e9; return el;
+}
+async function ask() {
+  const q = $('q').value.trim(); if (!q) return;
+  $('q').value = ''; bubble(q, 'me'); const wait = bubble('…', 'bot');
+  const r = await fetch('/api/agents/gate_assist', {method: 'POST', headers: H(), body: JSON.stringify({eventId: +$('event').value, message: q})});
+  const d = await r.json(); wait.textContent = d.reply || d.error;
+}
+</script>
+</body>
+</html>

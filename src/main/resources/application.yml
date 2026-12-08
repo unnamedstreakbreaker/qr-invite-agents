@@ -1,0 +1,30 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: qr-invite-agents
+  datasource:
+    url: ${DATABASE_URL:jdbc:h2:file:./data/qrinvite;AUTO_SERVER=TRUE}
+    username: ${DATABASE_USER:sa}
+    password: ${DATABASE_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  ai:
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:not-set}
+      chat:
+        options:
+          model: ${ANTHROPIC_MODEL:claude-sonnet-4-5}
+          max-tokens: 1500
+          temperature: 0.3
+
+app:
+  # Public URL encoded inside every QR code, e.g. https://qr-invite.onrender.com
+  base-url: ${APP_BASE_URL:http://localhost:8080}
+  # Shared secret for gate staff and host screens (sent as X-Staff-Key header)
+  staff-key: ${STAFF_KEY:change-me}
+  # Seed a demo event with guests on first start
+  seed-demo: ${SEED_DEMO:true}

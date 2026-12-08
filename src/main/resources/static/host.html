@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Host dashboard</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="row" style="justify-content:space-between">
+    <div><h1>Host dashboard</h1><p class="muted" id="sub">Enter your staff key to begin.</p></div>
+    <div class="row" style="width:auto">
+      <input id="key" type="password" placeholder="Staff key" style="width:180px">
+      <select id="event" style="width:260px"></select>
+      <a class="btn ghost" href="/scan.html">Open gate scanner</a>
+    </div>
+  </div>
+
+  <div class="grid" id="stats" style="margin:16px 0"></div>
+
+  <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:16px">
+    <div>
+      <div class="card">
+        <h2>Agents</h2>
+        <div class="row" style="margin-bottom:10px">
+          <select id="agent" style="width:auto"></select>
+          <span class="muted" id="hint"></span>
+        </div>
+        <div class="chat" id="chat"></div>
+        <div class="row">
+          <textarea id="q" placeholder="e.g. Invite everyone. Friends casual, VIPs formal."></textarea>
+          <button class="accent" onclick="ask()">Run agent</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Guests</h2>
+        <table><thead><tr><th>Name</th><th>RSVP</th><th>Invite</th><th>Gate</th><th></th></tr></thead><tbody id="guests"></tbody></table>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Outbox: waiting for your approval</h2>
+        <div id="outbox" class="muted">Nothing waiting.</div>
+      </div>
+      <div class="card">
+        <h2>Activity</h2>
+        <div id="audit" style="font-size:13px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const HINTS = {
+  GUEST_LIST: 'Paste a messy list; it cleans and adds guests',
+  INVITATION: 'Drafts a personal invite per guest for your approval',
+  REMINDER: 'Nudges unopened invites and pending RSVPs',
+  GATE_ASSIST: 'Advice on gate exceptions (never checks anyone in)',
+  LIVE_OPS: 'Live arrivals, VIPs pending, problems',
+  WRAP_UP: 'Thank-you and missed-you drafts plus a report'
+};
+$('key').value = localStorage.getItem('staffKey') || '';
+const H = () => ({'Content-Type': 'application/json', 'X-Staff-Key': $('key').value});
+const get = async p => { const r = await fetch(p, {headers: H()}); if (!r.ok) throw new Error((await r.json()).error); return r.json(); };
+const post = async (p, body) => (await fetch(p, {method: 'POST', headers: H(), body: body ? JSON.stringify(body) : null})).json();
+const ev = () => +$('event').value;
+const esc = s => (s ?? '').toString().replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+async function init() {
+  localStorage.setItem('staffKey', $('key').value);
+  try {
+    const events = await get('/api/host/events');
+    $('event').innerHTML = events.map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join('');
+    const agents = await get('/api/agents');
+    $('agent').innerHTML = agents.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+    $('hint').textContent = HINTS[$('agent').value];
+    $('sub').textContent = 'Live view. Refreshes every 5 seconds.';
+    refresh();
+  } catch (e) { $('sub').textContent = e.message; }
+}
+$('key').addEventListener('change', init);
+$('event').addEventListener('change', refresh);
+$('agent').addEventListener('change', () => $('hint').textContent = HINTS[$('agent').value]);
+
+async function refresh() {
+  if (!ev()) return;
+  const [s, g, o, a] = await Promise.all([get(`/api/host/events/${ev()}/stats`), get(`/api/host/events/${ev()}/guests`),
+    get(`/api/host/events/${ev()}/outbox`), get(`/api/host/events/${ev()}/audit`)]);
+  const pct = s.expectedHeadcount ? Math.round(100 * s.arrivedHeadcount / s.expectedHeadcount) : 0;
+  $('stats').innerHTML = [['Invited', s.invited], ['Opened', s.opened], ['Attending', s.rsvpYes], ['Pending RSVP', s.rsvpPending],
+    ['Arrived', `${s.arrivedHeadcount} / ${s.expectedHeadcount}`], ['Arrival', pct + '%']]
+    .map(([k, v]) => `<div class="stat"><span class="muted">${k}</span><b>${v}</b></div>`).join('');
+  $('guests').innerHTML = g.map(({guest: x, inviteUrl}) => `<tr>
+    <td>${esc(x.name)} ${x.vip ? '<span class="pill warn">VIP</span>' : ''}<div class="muted">${esc(x.phone || x.email || '')}${x.note ? ' · ' + esc(x.note) : ''}</div></td>
+    <td><span class="pill ${x.rsvp === 'YES' ? 'ok' : x.rsvp === 'NO' ? 'bad' : ''}">${x.rsvp}${x.plusOnesConfirmed ? ' +' + x.plusOnesConfirmed : ''}</span></td>
+    <td>${x.openedAt ? 'Opened' : x.invitedAt ? 'Sent' : '<span class="muted">Not sent</span>'}</td>
+    <td>${x.checkedInAt ? '<span class="pill ok">In ' + new Date(x.checkedInAt).toLocaleTimeString([], {timeStyle: 'short'}) + '</span>' : ''}</td>
+    <td><a href="${inviteUrl}" target="_blank">Invite ↗</a></td></tr>`).join('');
+  $('outbox').innerHTML = o.length ? o.map(m => `<div class="card" style="padding:12px">
+      <div class="row" style="justify-content:space-between"><b>${esc(m.guestName)}</b><span class="pill">${m.channel} · ${m.kind}</span></div>
+      <p style="white-space:pre-wrap;font-size:14px">${esc(m.body)}</p>
+      <div class="row"><button onclick="decide(${m.id},'approve')">Approve & send</button><button class="ghost" onclick="decide(${m.id},'reject')">Reject</button></div>
+      <p class="muted" style="margin:6px 0 0">Drafted by ${esc(m.createdBy)}</p></div>`).join('')
+    + (o.length > 1 ? `<button onclick="approveAll()">Approve all ${o.length}</button>` : '') : 'Nothing waiting.';
+  window._pending = o.map(m => m.id);
+  $('audit').innerHTML = a.slice(0, 15).map(x => `<div style="padding:4px 0;border-bottom:1px solid var(--line)">
+    <span class="muted">${new Date(x.at).toLocaleTimeString([], {timeStyle: 'short'})}</span> <b>${esc(x.actor)}</b> ${esc(x.action)} ${esc(x.detail || '')}</div>`).join('');
+}
+async function decide(id, what) { await post(`/api/host/outbox/${id}/${what}`); refresh(); }
+async function approveAll() { for (const id of window._pending) await post(`/api/host/outbox/${id}/approve`); refresh(); }
+
+function bubble(text, who) {
+  const el = document.createElement('div'); el.className = 'msg ' + who; el.textContent = text;
+  $('chat').appendChild(el); $('chat').scrollTop = 1e9; return el;
+}
+async function ask() {
+  const q = $('q').value.trim(); if (!q) return;
+  $('q').value = ''; bubble(q, 'me'); const wait = bubble('Working…', 'bot');
+  const d = await post(`/api/agents/${$('agent').value}`, {eventId: ev(), message: q});
+  wait.textContent = d.reply || d.error; refresh();
+}
+if ($('key').value) init();
+setInterval(() => ev() && refresh(), 5000);
+</script>
+</body>
+</html>

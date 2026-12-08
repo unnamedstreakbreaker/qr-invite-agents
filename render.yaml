@@ -1,0 +1,16 @@
+# One-click deploy on Render: New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: qr-invite-agents
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false          # you paste it in the Render dashboard
+      - key: STAFF_KEY
+        generateValue: true  # random staff key; copy it from the dashboard
+      - key: APP_BASE_URL
+        sync: false          # e.g. https://qr-invite-agents.onrender.com
+      - key: SEED_DEMO
+        value: "true"

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR Invite Agents</title>
+<meta name="claude:search" content="Clickable mock preview of a QR event invitation app. A guest phone shows a personal invitation with its own QR code and a concierge chat, a gate phone scans the code and shows valid, already used or invalid, and a host dashboard runs agents that draft invitations, reminders and live arrival reports for approval. Looks like a shipped mobile and web product with plum and marigold colours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product mock-up, festive but tidy
+   IDEA an event pass: one QR per guest that is both the invitation and the ticket
+   PICTURE two working phones (guest and gate) handing the same QR across, host console below
+   COLOUR white ground, plum #3a1450 band, marigold #ffb400 accent, green/amber/red for gate verdicts
+   TYPE Plus Jakarta Sans throughout
+   LAYOUT laptop: title band, phones + guide in three columns, host console full width; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120a18);--ink:light-dark(#1c1324,#f3eef7);--mut:light-dark(#6c6275,#b3a8bd);--line:light-dark(#ebe4f0,#2e2238);--card:light-dark(#ffffff,#1b1123);--soft:light-dark(#f7f2fa,#21152b);--plum:#3a1450;--gold:#ffb400;--ok:#14894f;--warn:#c27c00;--bad:#c4321f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.02em}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:10px;border:1px solid transparent;min-height:40px;padding:8px 14px;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.pill.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.pill.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}.pill.vip{background:var(--gold);color:#2a1700}
+.tool{display:block;font:12.5px/1.4 ui-monospace,Menlo,monospace;color:var(--mut);margin:2px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--plum);color:#fff;padding:28px max(5vw,16px) 26px}
+.top .in{max-width:1240px;margin:0 auto;display:flex;gap:20px;align-items:end;justify-content:space-between;flex-wrap:wrap}
+.top h1{font-size:clamp(30px,4vw,44px);font-weight:800}
+.top p{margin:6px 0 0;color:#e7d9f0;max-width:62ch}
+.top .note{font-size:13px;color:#cdb8db}
+</style>
+<header class="top"><div class="in">
+  <div>
+    <h1>One QR. Invitation and ticket.</h1>
+    <p>Pick a guest, open their invitation, then scan the same code at the gate. Below, run the agents from the host console.</p>
+  </div>
+  <div class="note">Mock preview with sample guests. Agent replies are scripted here; the real app calls Claude.</div>
+</div></header>
+
+<style>
+.stage{max-width:1240px;margin:0 auto;padding:28px max(2vw,16px) 8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr);gap:24px;align-items:start}
+.phoneWrap{display:flex;flex-direction:column;gap:10px;align-items:center}
+.phoneLbl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;font-weight:700}
+.phoneLbl select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;min-height:40px}
+.phone{width:100%;max-width:340px;height:640px;border-radius:44px;background:#0d0710;padding:12px;box-shadow:0 18px 40px -22px rgba(30,0,40,.55)}
+.screen{height:100%;border-radius:34px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;position:relative}
+.sbar{display:flex;justify-content:space-between;padding:10px 22px 6px;font-size:13px;font-weight:700}
+.scroll{overflow-y:auto;flex:1;padding:0 14px 14px}
+.inv{border-radius:22px;background:linear-gradient(160deg,#4b1a66,var(--plum));color:#fff;padding:18px 16px;text-align:center;position:relative;overflow:hidden}
+.inv::before,.inv::after{content:"";position:absolute;width:44px;height:44px;border-radius:50%;background:var(--bg);top:58%}
+.inv::before{left:-26px}.inv::after{right:-26px}
+.inv .host{font-size:13px;color:#e2cdee}.inv h3{font-size:21px;margin:4px 0 8px}
+.inv .meta{font-size:14px;color:#f2e6f8}
+.qrBox{background:#fff;border-radius:16px;width:176px;height:176px;margin:14px auto 6px;padding:10px;border-top:2px dashed rgba(255,255,255,.3)}
+.qrBox svg{width:100%;height:100%;display:block}
+.admit{font-size:13px;color:#f2e6f8}
+.sec{margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--card)}
+.sec h4{margin:0 0 8px;font-size:15px}
+.rs{display:flex;gap:6px;flex-wrap:wrap}
+.rs select{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:6px 8px;min-height:40px}
+.yes{background:var(--gold);color:#2a1700}.no{background:transparent;border-color:var(--line)}
+.chat{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.b{padding:8px 11px;border-radius:14px;font-size:14px;max-width:92%;white-space:pre-wrap}
+.b.me{align-self:flex-end;background:var(--plum);color:#fff;border-bottom-right-radius:4px}
+.b.bot{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+.ask{display:flex;gap:6px}.ask input{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);min-height:40px;font-size:16px}
+.ask button{background:var(--ink);color:var(--bg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chips button{min-height:32px;padding:4px 10px;font-size:13px;font-weight:500;background:var(--soft);border-color:var(--line)}
+</style>
+<main class="stage">
+  <section class="phoneWrap" aria-label="Guest phone">
+    <div class="phoneLbl">Guest's phone · viewing as <select id="who"></select></div>
+    <div class="phone"><div class="screen">
+      <div class="sbar"><span>6:12</span><span>5G ▮▮▮</span></div>
+      <div class="scroll" id="guestScreen"></div>
+    </div></div>
+  </section>
+
+<style>
+.gate{background:#0d0710;color:#fff}
+.vf{margin:4px 14px 10px;border-radius:22px;height:230px;background:radial-gradient(circle at 50% 40%,#3a2a40,#120a16);position:relative;display:grid;place-items:center;overflow:hidden}
+.vf .frame{width:150px;height:150px;border-radius:18px;position:relative}
+.vf .frame i{position:absolute;width:34px;height:34px;border:4px solid var(--gold)}
+.vf .frame i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:12px 0 0 0}.vf .frame i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 12px 0 0}
+.vf .frame i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 12px}.vf .frame i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 12px 0}
+.vf .held{position:absolute;inset:22px;background:#fff;border-radius:8px;padding:6px;opacity:.92}
+.vf .held svg{width:100%;height:100%}
+.vf .laser{position:absolute;left:18px;right:18px;height:2px;background:var(--gold);box-shadow:0 0 12px var(--gold);top:20px;animation:sweep 1.6s ease-in-out infinite alternate}
+@keyframes sweep{to{top:128px}}
+.gctl{padding:0 14px;display:grid;gap:8px}
+.gctl button{background:#2a1d31;color:#fff;border-color:#3d2c46;text-align:left}
+.gctl .go{background:var(--gold);color:#2a1700;text-align:center}
+.gctl select{background:#2a1d31;color:#fff;border:1px solid #3d2c46;border-radius:10px;padding:8px 10px;min-height:40px}
+.verdict{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;color:#fff;gap:6px}
+.verdict.on{display:flex}
+.verdict h2{font-size:38px;font-weight:800}
+.verdict .nm{font-size:22px;font-weight:700}
+.verdict button{margin-top:18px;background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.4)}
+.VALID{background:var(--ok)}.ALREADY_USED{background:var(--warn)}.INVALID,.REVOKED{background:var(--bad)}
+.assist{margin:10px 14px 0;background:#1d1322;border-radius:14px;padding:10px}
+.assist .b.bot{background:#2a1d31;color:#fff}.assist input{background:#2a1d31;border-color:#3d2c46;color:#fff}
+.assist .ask button{background:var(--gold);color:#2a1700}
+</style>
+  <section class="phoneWrap" aria-label="Gate scanner phone">
+    <div class="phoneLbl">Gate staff's phone</div>
+    <div class="phone"><div class="screen gate">
+      <div class="sbar"><span>6:41</span><span>Gate scanner</span></div>
+      <div class="scroll" style="padding:0">
+        <div class="vf"><div class="frame"><i></i><i></i><i></i><i></i><div class="held" id="held"></div><div class="laser"></div></div></div>
+        <div class="gctl">
+          <select id="gateName" aria-label="Gate"><option>Gate 1</option><option>Gate 2</option></select>
+          <button class="go" id="scanBtn">Scan the guest's QR</button>
+          <button id="scanFake">Scan a made-up code</button>
+          <button id="scanOld">Scan a code that was re-issued</button>
+        </div>
+        <div class="assist">
+          <div style="font-weight:700;font-size:14px;margin-bottom:6px">Gate Assist</div>
+          <div class="chat" id="gChat"></div>
+          <div class="ask"><input id="gQ" placeholder="Says she's Priya's +1, no QR" aria-label="Ask Gate Assist"><button id="gAsk">Ask</button></div>
+        </div>
+      </div>
+      <div class="verdict" id="verdict"></div>
+    </div></div>
+  </section>
+
+<style>
+.guide{padding-top:44px}
+.guide h2{font-size:22px;margin-bottom:12px}
+.guide ol{margin:0;padding-left:20px;display:grid;gap:10px;color:var(--ink)}
+.guide li::marker{font-weight:800;color:var(--plum)}
+.guide .why{margin-top:18px;border-left:4px solid var(--gold);padding:4px 0 4px 12px;color:var(--mut);font-size:15px}
+</style>
+  <aside class="guide">
+    <h2>Try this</h2>
+    <ol>
+      <li>Ask the guest concierge “Can I bring my wife?” or “Where do I park?”</li>
+      <li>Press <b>Scan the guest's QR</b>. First scan is valid.</li>
+      <li>Scan again, as if a screenshot was forwarded. It shows <b>already used</b>, with time and gate.</li>
+      <li>In the host console, run the <b>Invitation Agent</b>, then approve the drafts in the outbox.</li>
+      <li>Run <b>Live Ops</b> after a few scans.</li>
+    </ol>
+    <p class="why">The gate verdict is plain code with an atomic database update. Agents only draft, advise and report; the host approves anything sent.</p>
+  </aside>
+</main>
+
+<style>
+.console{max-width:1240px;margin:0 auto;padding:24px max(2vw,16px) 56px}
+.console>h2{font-size:30px;margin:12px 0 14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:16px}
+.st{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.st span{font-size:13px;color:var(--mut)}.st b{display:block;font-size:clamp(22px,3vw,28px);font-variant-numeric:tabular-nums}
+.st.hi{background:var(--plum);color:#fff;border-color:var(--plum)}.st.hi span{color:#e2cdee}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.25);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);transition:width .5s}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.panel{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card);margin-bottom:16px}
+.panel h3{font-size:18px;margin-bottom:10px}
+.agents{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.agents button{background:var(--soft);border-color:var(--line);font-weight:600;font-size:14px}
+.agents button[aria-pressed=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
+.aDesc{font-size:14px;color:var(--mut);margin:0 0 10px}
+.log{min-height:160px;max-height:360px;overflow:auto;background:var(--soft);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.log .b.bot{background:var(--card)}
+.run{display:flex;gap:8px;margin-top:10px}.run input{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);min-height:44px;font-size:16px}
+.run button{background:var(--gold);color:#2a1700}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td .sub{color:var(--mut);font-size:13px}
+td button{min-height:32px;padding:4px 10px;font-size:13px;background:var(--soft);border-color:var(--line)}
+.ob{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.ob p{margin:6px 0;font-size:14px;white-space:pre-wrap}
+.ob .act{display:flex;gap:6px}.ob .ap{background:var(--ink);color:var(--bg)}.ob .rj{background:transparent;border-color:var(--line)}
+.empty{color:var(--mut);font-size:14px}
+.audit div{font-size:13.5px;padding:5px 0;border-bottom:1px solid var(--line)}.audit .t{color:var(--mut);font-variant-numeric:tabular-nums;margin-right:6px}
+@media(max-width:1000px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.guide{grid-column:1/-1;padding-top:0}}
+@media(max-width:720px){.stage{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.phone{height:600px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+<section class="console" aria-label="Host console">
+  <h2>Host console</h2>
+  <div class="stats" id="stats"></div>
+  <div class="cols">
+    <div>
+      <div class="panel">
+        <h3>Agents</h3>
+        <div class="agents" id="agentBtns"></div>
+        <p class="aDesc" id="aDesc"></p>
+        <div class="log" id="aLog"></div>
+        <div class="run"><input id="aQ" aria-label="Instruction for the agent"><button id="aRun">Run agent</button></div>
+      </div>
+      <div class="panel">
+        <h3>Guests</h3>
+        <div class="tw"><table><thead><tr><th>Guest</th><th>RSVP</th><th>Invite</th><th>Gate</th><th></th></tr></thead><tbody id="gTable"></tbody></table></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel"><h3>Outbox: waiting for your approval</h3><div id="outbox"></div></div>
+      <div class="panel"><h3>Activity</h3><div class="audit" id="audit"></div></div>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const EV = {name: 'Topaz COE Year-End Celebration', host: 'Sivamani', when: 'Fri 18 Dec · 6:30 PM', venue: 'The Park, Beach Road, Visakhapatnam', dress: 'Smart casual', parking: 'Free parking at the venue, entry from Beach Road.'};
+const tok = () => Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12);
+const G = [
+  ['Ravi Kumar', '+91 98765 43210', 1, 0, 'PENDING', 1, 1, false],
+  ['Priya Sharma', '+91 98765 00001', 1, 1, 'YES', 1, 1, false],
+  ['Anil Reddy', '+91 98765 00002', 0, 0, 'PENDING', 1, 0, true],
+  ['Meena Iyer', '+91 98765 00003', 2, 2, 'YES', 1, 1, false],
+  ['Farhan Ali', '+91 98765 00004', 1, 1, 'YES', 1, 1, false],
+  ['Lakshmi Devi', '+91 98765 00005', 0, 0, 'YES', 1, 1, true],
+  ['Kiran Rao', '+91 98765 00006', 0, 0, 'PENDING', 0, 0, false],
+  ['Divya Menon', '+91 98765 00007', 1, 0, 'PENDING', 0, 0, false]
+].map(([name, phone, allow, plus, rsvp, inv, op, vip], i) => ({id: i + 1, name, phone, allow, plus, rsvp, inv: !!inv, op: !!op, vip, tok: tok(), old: null, inAt: null, inBy: null, note: ''}));
+G[3].inAt = '6:31 PM'; G[3].inBy = 'Gate 1'; G[4].inAt = '6:36 PM'; G[4].inBy = 'Gate 2';
+const OUT = [], AUD = [];
+let seq = 1, cur = G[0];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const now = () => new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+const first = n => n.split(' ')[0];
+const log = (actor, act) => { AUD.unshift({t: now(), actor, act}); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function qrSvg(text) {
+  if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({cellSize: 4, margin: 0, scalable: true}); }
+  let s = 7, r = '<svg viewBox="0 0 25 25" xmlns="http://www.w3.org/2000/svg"><rect width="25" height="25" fill="#fff"/>';
+  for (const c of text) s = (s * 31 + c.charCodeAt(0)) % 2147483647;
+  for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++) { s = s * 16807 % 2147483647; if (s % 2) r += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }
+  return r + '</svg>';
+}
+const url = g => 'https://qr-invite.app/i/' + g.tok;
+
+function bubble(box, text, who, tools) {
+  const d = document.createElement('div'); d.className = 'b ' + who;
+  if (tools) for (const t of tools) { const s = document.createElement('span'); s.className = 'tool'; s.textContent = '→ ' + t; d.appendChild(s); }
+  const p = document.createElement('div'); p.textContent = text; d.appendChild(p);
+  box.appendChild(d); box.scrollTop = 1e9; return d;
+}
+
+/* ---------- guest phone ---------- */
+function renderWho() { $('who').innerHTML = G.map(g => `<option value="${g.id}" ${g === cur ? 'selected' : ''}>${esc(g.name)}</option>`).join(''); }
+function renderGuest() {
+  const g = cur;
+  const st = g.inAt ? ['Checked in', 'ok'] : g.rsvp === 'YES' ? ['Attending', 'ok'] : g.rsvp === 'NO' ? ['Not attending', 'bad'] : ['RSVP pending', 'warn'];
+  $('guestScreen').innerHTML = `
+    <div class="inv"><div class="host">${esc(EV.host)} invites you to</div><h3>${esc(EV.name)}</h3>
+      <div class="meta">${esc(EV.when)}<br>${esc(EV.venue)}<br>Dress code: ${esc(EV.dress)}</div>
+      <div class="qrBox">${qrSvg(url(g))}</div>
+      <div class="admit">Dear ${esc(first(g.name))}, show this at the entrance · admits ${g.plus ? 'you + ' + g.plus : 'you'}</div>
+    </div>
+    <div style="text-align:center;margin-top:10px"><span class="pill ${st[1]}">${st[0]}</span></div>
+    <div class="sec"><h4>Will you attend?</h4><div class="rs">
+      <select id="plusSel" aria-label="Guests coming">${Array.from({length: g.allow + 1}, (_, i) => `<option value="${i}" ${i === g.plus ? 'selected' : ''}>${i ? 'Me + ' + i : 'Just me'}</option>`).join('')}</select>
+      <button class="yes" id="rYes">Yes, coming</button><button class="no" id="rNo">Can't make it</button></div></div>
+    <div class="sec"><h4>Ask the concierge</h4>
+      <div class="chips"><button>Can I bring my wife?</button><button>Where do I park?</button><button>I'm vegetarian</button></div>
+      <div class="chat" id="cChat"></div>
+      <div class="ask"><input id="cQ" placeholder="Type a question" aria-label="Ask the concierge"><button id="cAsk">Send</button></div></div>`;
+  if (!g.chat) g.chat = [{text: `Hi ${first(g.name)}! Ask me anything about the evening.`, who: 'bot'}];
+  for (const m of g.chat) bubble($('cChat'), m.text, m.who, m.tools);
+  $('held').innerHTML = qrSvg(url(g));
+  $('rYes').onclick = () => setRsvp(g, true, +$('plusSel').value, 'guest');
+  $('rNo').onclick = () => setRsvp(g, false, 0, 'guest');
+  $('cAsk').onclick = () => concierge($('cQ').value);
+  $('cQ').onkeydown = e => { if (e.key === 'Enter') concierge($('cQ').value); };
+  for (const b of $('guestScreen').querySelectorAll('.chips button')) b.onclick = () => concierge(b.textContent);
+}
+function setRsvp(g, yes, plus, actor) {
+  g.rsvp = yes ? 'YES' : 'NO'; g.plus = yes ? plus : 0; g.op = true;
+  log(actor === 'guest' ? first(g.name) + ' (guest)' : 'agent:rsvp-concierge', `RSVP ${g.rsvp}${g.plus ? ' +' + g.plus : ''} · ${g.name}`);
+  renderAll();
+}
+async function concierge(q) {
+  q = (q || '').trim(); if (!q) return;
+  const g = cur; g.chat.push({text: q, who: 'me'}); bubble($('cChat'), q, 'me'); $('cQ').value = '';
+  await sleep(500);
+  const l = q.toLowerCase(); let tools = ['getMyInvitation()'], a;
+  if (/wife|husband|bring|friend|\+1|plus/.test(l)) {
+    if (g.allow > 0) { tools.push(`updateMyRsvp(attending: true, plusOnes: ${Math.min(1, g.allow)})`); a = `Of course! Your invitation allows +${g.allow}. I've marked you as coming with 1 guest, and your QR now admits both of you.`; setRsvp(g, true, Math.min(1, g.allow), 'agent'); }
+    else { tools.push('addNoteForHost("Requests a +1")'); a = `Your invitation is for you only, so I've passed your request for a +1 to ${EV.host}. You'll get a message once it's confirmed.`; g.note = 'Requests a +1'; log('agent:rsvp-concierge', 'Note · ' + g.name + ': requests +1'); }
+  } else if (/park|car/.test(l)) { tools = ['getEventDetails()']; a = EV.parking; }
+  else if (/veg|diet|allerg|jain|food/.test(l)) { tools.push('addNoteForHost("Vegetarian")'); a = 'Noted, I have told the host you are vegetarian. There will be plenty of veg options.'; g.note = 'Vegetarian'; log('agent:rsvp-concierge', 'Note · ' + g.name + ': vegetarian'); }
+  else if (/time|when|start/.test(l)) { tools = ['getEventDetails()']; a = `It starts ${EV.when} at ${EV.venue}.`; }
+  else if (/dress|wear/.test(l)) { tools = ['getEventDetails()']; a = `Dress code is ${EV.dress.toLowerCase()}.`; }
+  else if (/lost|qr|code/.test(l)) { a = 'Your QR is right at the top of this page. Just show this page at the entrance.'; }
+  else if (/can.?t|not coming|cancel/.test(l)) { tools.push('updateMyRsvp(attending: false, plusOnes: 0)'); a = "Sorry you can't make it. I've updated your RSVP. We'll miss you!"; setRsvp(g, false, 0, 'agent'); }
+  else { tools.push(`addNoteForHost("${q.slice(0, 40)}")`); a = `I'm not sure about that, so I've passed your question to ${EV.host}.`; g.note = q.slice(0, 60); }
+  g.chat.push({text: a, who: 'bot', tools});
+  renderAll();
+}
+
+/* ---------- gate phone ---------- */
+function verdict(r) {
+  const v = $('verdict'); v.className = 'verdict on ' + r.o;
+  const T = {VALID: '✓ Valid', ALREADY_USED: 'Already used', INVALID: '✕ Invalid', REVOKED: '✕ Replaced'};
+  v.innerHTML = `<h2>${T[r.o]}</h2>${r.g ? `<div class="nm">${esc(r.g.name)}${r.g.plus ? ' +' + r.g.plus : ''}</div>` : ''}${r.g && r.g.vip ? '<span class="pill vip">VIP</span>' : ''}<div>${esc(r.msg)}</div><button id="vBack">Scan next</button>`;
+  $('vBack').onclick = () => { v.className = 'verdict'; };
+}
+function checkIn(code) {
+  const gate = $('gateName').value;
+  const g = G.find(x => x.tok === code), o = G.find(x => x.old === code);
+  let r;
+  if (o) { r = {o: 'REVOKED', g: o, msg: 'This code was re-issued. Ask the guest to open their latest link.'}; log(gate, 'Scan rejected · old code for ' + o.name); }
+  else if (!g) { r = {o: 'INVALID', msg: 'Not an invitation for this event.'}; log(gate, 'Scan rejected · unknown code'); }
+  else if (g.inAt) { r = {o: 'ALREADY_USED', g, msg: `Checked in at ${g.inAt} by ${g.inBy}`}; log(gate, 'Duplicate scan · ' + g.name); }
+  else { g.inAt = now(); g.inBy = gate; r = {o: 'VALID', g, msg: g.rsvp === 'YES' ? 'Welcome! Enjoy the evening.' : 'Welcome! (RSVP was pending)'}; log(gate, 'Checked in · ' + g.name); }
+  verdict(r); renderAll();
+}
+$('scanBtn').onclick = () => checkIn(cur.tok);
+$('scanFake').onclick = () => checkIn('xYz' + tok());
+$('scanOld').onclick = () => {
+  const g = cur; if (!g.old) { g.old = g.tok; g.tok = tok(); log('host', 'Re-issued QR · ' + g.name + ' (lost phone)'); renderAll(); }
+  checkIn(g.old);
+};
+async function gateAssist(q) {
+  q = (q || '').trim(); if (!q) return; const box = $('gChat'); bubble(box, q, 'me'); $('gQ').value = '';
+  await sleep(600);
+  const hit = G.find(g => q.toLowerCase().includes(first(g.name).toLowerCase()));
+  if (!hit) { bubble(box, 'CALL HOST. I could not find that name on the list. Ask for the full name or check with the host.', 'bot', [`searchGuests("${q.split(' ')[0]}")`]); return; }
+  const tools = [`searchGuests("${first(hit.name)}")`, `getGuestStatus(${hit.id})`];
+  let a;
+  if (/\+1|wife|husband|guest|with/.test(q.toLowerCase())) {
+    a = hit.allow === 0 ? `DENY. ${hit.name}'s invitation has no plus-one.` :
+      hit.inAt ? `ALLOW if they arrived together. ${hit.name} checked in at ${hit.inAt} at ${hit.inBy} with +${hit.plus} confirmed.` :
+      `CALL HOST or wait for ${first(hit.name)}. ${hit.name} has +${hit.allow} allowed but hasn't arrived yet; the +1 should enter with them.`;
+  } else a = hit.inAt ? `ALREADY IN. ${hit.name} checked in at ${hit.inAt} (${hit.inBy}). Possible forwarded screenshot.` :
+    `ALLOW. ${hit.name} is on the list (RSVP ${hit.rsvp}). Scan their QR or have the host re-issue it.`;
+  bubble(box, a + '\nI can\'t check anyone in, so the decision is yours.', 'bot', tools);
+}
+$('gAsk').onclick = () => gateAssist($('gQ').value);
+$('gQ').onkeydown = e => { if (e.key === 'Enter') gateAssist($('gQ').value); };
+
+/* ---------- host console ---------- */
+const AG = {
+  GUEST_LIST: ['Guest List', 'Turns a messy pasted list into clean guests and flags duplicates.', 'Add: rahul verma 9876500111 +1, Ravi K 98765 43210, Sneha (chief guest) sneha@infy.com'],
+  INVITATION: ['Invitation', 'Writes a personal invite for each guest who has not been sent one. Drafts go to your outbox.', 'Invite everyone not invited yet. Friendly for colleagues, formal for VIPs.'],
+  REMINDER: ['Reminder', 'Nudges unopened invitations and pending RSVPs.', 'Remind people who have not opened or replied.'],
+  LIVE_OPS: ['Live Ops', 'Watches arrivals and flags problems at the gates.', 'How are arrivals going?'],
+  WRAP_UP: ['Wrap-up', 'Thank-you and missed-you drafts plus an attendance report.', 'Event is over. Do the follow-ups.']
+};
+let agent = 'INVITATION';
+function renderAgents() {
+  $('agentBtns').innerHTML = Object.entries(AG).map(([k, v]) => `<button data-k="${k}" aria-pressed="${k === agent}">${v[0]}</button>`).join('');
+  for (const b of $('agentBtns').querySelectorAll('button')) b.onclick = () => { agent = b.dataset.k; renderAgents(); };
+  $('aDesc').textContent = AG[agent][1]; $('aQ').value = AG[agent][2];
+}
+const draft = (g, kind, body, by) => { OUT.push({id: seq++, g, kind, body, by}); log(by, 'Drafted ' + kind.toLowerCase() + ' · ' + g.name); };
+async function runAgent() {
+  const box = $('aLog'), q = $('aQ').value.trim(); if (!q) return;
+  bubble(box, q, 'me'); const w = bubble(box, 'Working…', 'bot'); const tools = []; const actor = 'agent:' + AG[agent][0].toLowerCase().replace(' ', '-');
+  const step = async t => { tools.push(t); w.textContent = '→ ' + t; await sleep(350); };
+  let a = '';
+  if (agent === 'INVITATION') {
+    await step('getEventDetails()'); await step('listUninvitedGuests()');
+    const list = G.filter(g => !g.inv && !OUT.some(o => o.g === g && o.kind === 'INVITATION'));
+    for (const g of list) {
+      await step(`draftMessage(${g.id}, WHATSAPP, INVITATION, …)`);
+      draft(g, 'INVITATION', g.vip ? `Dear ${g.name},\nIt would be an honour to have you at the ${EV.name} on ${EV.when} at ${EV.venue}. Your personal entry pass is attached; kindly show it at the entrance.\nWarm regards, ${EV.host}` :
+        `Hi ${first(g.name)}! You're invited to the ${EV.name}, ${EV.when} at ${EV.venue}. Dinner, music and awards. Your personal QR pass is in the link; show it at the gate. See you there! – ${EV.host}`, actor);
+    }
+    a = list.length ? `Drafted ${list.length} invitation${list.length > 1 ? 's' : ''} (${list.map(g => first(g.name)).join(', ')}). They're waiting in your outbox for approval.` : 'Everyone already has an invitation.';
+  } else if (agent === 'REMINDER') {
+    await step('listInvitedButNotOpened()'); await step('listRsvpPending()');
+    const list = G.filter(g => g.inv && !g.inAt && (!g.op || g.rsvp === 'PENDING'));
+    for (const g of list) { await step(`draftMessage(${g.id}, WHATSAPP, REMINDER, …)`); draft(g, 'REMINDER', `Hi ${first(g.name)}, a gentle reminder about the ${EV.name} on ${EV.when}. Could you tap your invite link and let us know if you can make it? Thank you!`, actor); }
+    a = list.length ? `Queued ${list.length} reminder${list.length > 1 ? 's' : ''}: ${list.map(g => g.name + (g.op ? ' (RSVP pending)' : ' (not opened)')).join(', ')}.` : 'No one needs a reminder right now.';
+  } else if (agent === 'LIVE_OPS') {
+    await step('getLiveStats()'); await step('listPendingVips()'); await step('recentActivity()');
+    const s = stats(), vips = G.filter(g => g.vip && !g.inAt && g.rsvp !== 'NO'), dup = AUD.filter(x => /Duplicate|rejected/.test(x.act)).length;
+    a = `• ${s.arr} of ${s.exp} expected people have arrived (${s.pct}%).\n• Food: plan for about ${s.exp} plates; ${s.exp - s.arr} still to come.\n• VIPs pending: ${vips.length ? vips.map(g => g.name).join(', ') : 'none'}.\n• ${dup ? dup + ' rejected or duplicate scan' + (dup > 1 ? 's' : '') + '. Worth a look at the gate.' : 'No duplicate or invalid scans so far.'}` + (vips.length ? `\nSuggestion: call ${first(vips[0].name)} to check their ETA.` : '');
+  } else if (agent === 'WRAP_UP') {
+    await step('getEventDetails()'); await step('listAttended()'); await step('listNoShows()');
+    const att = G.filter(g => g.inAt), ns = G.filter(g => !g.inAt && g.inv && g.rsvp !== 'NO');
+    for (const g of att) draft(g, 'THANK_YOU', `Thank you for coming to the ${EV.name}, ${first(g.name)}! It was lovely to celebrate the year with you.`, actor);
+    for (const g of ns) draft(g, 'MISSED_YOU', `We missed you at the ${EV.name}, ${first(g.name)}. Hope to see you at the next one!`, actor);
+    await step(`draftMessage × ${att.length + ns.length}`);
+    a = `Report: ${G.length} invited, ${att.length} attended, ${ns.length} no-shows (${Math.round(100 * att.length / G.length)}% attendance). Queued ${att.length} thank-you and ${ns.length} missed-you messages for approval.`;
+  } else {
+    await step('listGuests()');
+    const add = [['Rahul Verma', '+91 98765 00111', 1, false], ['Sneha Kapoor', '', 0, true]];
+    for (const [name, phone, allow, vip] of add) {
+      if (G.some(g => g.name === name)) continue;
+      await step(`addGuest("${name}", plusOnes: ${allow}, vip: ${vip})`);
+      G.push({id: G.length + 1, name, phone: phone || 'sneha@infy.com', allow, plus: 0, rsvp: 'PENDING', inv: false, op: false, vip, tok: tok(), old: null, inAt: null, inBy: null, note: ''});
+      log(actor, 'Added guest · ' + name);
+    }
+    await step('findPossibleDuplicates()');
+    a = 'Added Rahul Verma (+1 allowed) and Sneha Kapoor (marked VIP as chief guest).\nSkipped “Ravi K 98765 43210”: same phone as Ravi Kumar, who is already on the list.';
+  }
+  w.remove(); bubble(box, a, 'bot', tools); renderAll();
+}
+$('aRun').onclick = runAgent;
+$('aQ').onkeydown = e => { if (e.key === 'Enter') runAgent(); };
+
+function stats() {
+  const exp = G.filter(g => g.rsvp !== 'NO').reduce((s, g) => s + 1 + g.plus, 0);
+  const arr = G.filter(g => g.inAt).reduce((s, g) => s + 1 + g.plus, 0);
+  return {exp, arr, pct: exp ? Math.round(100 * arr / exp) : 0};
+}
+function renderHost() {
+  const s = stats();
+  $('stats').innerHTML = [['Invited', G.filter(g => g.inv).length + ' / ' + G.length], ['Opened', G.filter(g => g.op).length], ['Attending', G.filter(g => g.rsvp === 'YES').length], ['Pending RSVP', G.filter(g => g.rsvp === 'PENDING').length]]
+    .map(([k, v]) => `<div class="st"><span>${k}</span><b>${v}</b></div>`).join('') +
+    `<div class="st hi"><span>Arrived (incl. +1s)</span><b>${s.arr} / ${s.exp}</b><div class="bar"><i style="width:${s.pct}%"></i></div></div>`;
+  $('gTable').innerHTML = G.map(g => `<tr><td><b>${esc(g.name)}</b> ${g.vip ? '<span class="pill vip">VIP</span>' : ''}<div class="sub">${esc(g.phone)}${g.note ? ' · ' + esc(g.note) : ''}</div></td>
+    <td><span class="pill ${g.rsvp === 'YES' ? 'ok' : g.rsvp === 'NO' ? 'bad' : 'warn'}">${g.rsvp === 'YES' ? 'Yes' : g.rsvp === 'NO' ? 'No' : 'Pending'}${g.plus ? ' +' + g.plus : ''}</span></td>
+    <td>${g.op ? 'Opened' : g.inv ? 'Sent' : '<span class="sub">Not sent</span>'}</td>
+    <td>${g.inAt ? `<span class="pill ok">In ${esc(g.inAt)}</span>` : ''}</td>
+    <td><button data-v="${g.id}">View invite</button></td></tr>`).join('');
+  for (const b of $('gTable').querySelectorAll('button')) b.onclick = () => { cur = G.find(g => g.id === +b.dataset.v); renderAll(); $('who').scrollIntoView({behavior: 'smooth', block: 'center'}); };
+  $('outbox').innerHTML = OUT.length ? OUT.map(m => `<div class="ob"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(m.g.name)}</b><span class="pill">WhatsApp · ${m.kind.replace('_', ' ').toLowerCase()}</span></div>
+      <p>${esc(m.body)}</p><div class="act"><button class="ap" data-a="${m.id}">Approve & send</button><button class="rj" data-r="${m.id}">Reject</button></div></div>`).join('') +
+    (OUT.length > 1 ? `<button class="ap" id="apAll" style="background:var(--plum);color:#fff">Approve all ${OUT.length}</button>` : '') : '<p class="empty">Nothing waiting. Run the Invitation or Reminder agent.</p>';
+  for (const b of $('outbox').querySelectorAll('[data-a]')) b.onclick = () => decide(+b.dataset.a, true);
+  for (const b of $('outbox').querySelectorAll('[data-r]')) b.onclick = () => decide(+b.dataset.r, false);
+  if ($('apAll')) $('apAll').onclick = () => { for (const m of [...OUT]) decide(m.id, true, true); renderAll(); };
+  $('audit').innerHTML = AUD.slice(0, 12).map(x => `<div><span class="t">${esc(x.t)}</span><b>${esc(x.actor)}</b> ${esc(x.act)}</div>`).join('') || '<p class="empty">No activity yet.</p>';
+}
+function decide(id, ok, quiet) {
+  const i = OUT.findIndex(m => m.id === id); if (i < 0) return; const m = OUT[i]; OUT.splice(i, 1);
+  if (ok && m.kind === 'INVITATION') m.g.inv = true;
+  log('host', (ok ? 'Sent ' : 'Rejected ') + m.kind.toLowerCase() + ' · ' + m.g.name);
+  if (!quiet) renderAll();
+}
+function renderAll() { renderWho(); renderGuest(); renderHost(); }
+$('who').onchange = () => { cur = G.find(g => g.id === +$('who').value); renderAll(); };
+
+log('Gate 1', 'Checked in · Meena Iyer'); log('Gate 2', 'Checked in · Farhan Ali');
+renderAgents(); renderAll();
+}
+</script>
+</body>
+</html>

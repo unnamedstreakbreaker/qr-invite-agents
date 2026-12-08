@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your invitation</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="wrap narrow">
+  <div id="error" class="card hidden"></div>
+  <div id="invite" class="hidden">
+    <div class="card" style="text-align:center">
+      <p class="muted" id="hostLine"></p>
+      <h1 id="eventName"></h1>
+      <p>Dear <b id="guestName"></b>, you're invited.</p>
+      <p id="when"></p>
+      <p><a id="mapLink" target="_blank" rel="noopener"></a></p>
+      <p class="muted" id="dress"></p>
+      <img class="qr" id="qr" alt="Your entry QR code">
+      <p class="muted">Show this QR at the entrance. It admits <b id="admits"></b>.</p>
+      <span class="pill" id="status"></span>
+    </div>
+
+    <div class="card">
+      <h2>Will you attend?</h2>
+      <div class="row">
+        <select id="plus" style="width:auto"></select>
+        <button class="accent" onclick="rsvp(true)">Yes, I'll be there</button>
+        <button class="ghost" onclick="rsvp(false)">Can't make it</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Questions? Ask the concierge</h2>
+      <div class="chat" id="chat"></div>
+      <div class="row">
+        <input id="q" placeholder="Parking? Can I bring my wife? I'm vegetarian…" onkeydown="if(event.key==='Enter')ask()">
+        <button onclick="ask()">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const token = location.pathname.split('/').filter(Boolean).pop();
+const $ = id => document.getElementById(id);
+
+async function load() {
+  const r = await fetch(`/api/invite/${token}`);
+  const d = await r.json();
+  if (!r.ok) { $('error').textContent = d.error || 'Invitation not found'; $('error').classList.remove('hidden'); return; }
+  render(d);
+}
+function render(d) {
+  $('invite').classList.remove('hidden');
+  $('hostLine').textContent = d.event.host ? `${d.event.host} invites you to` : '';
+  $('eventName').textContent = d.event.name;
+  $('guestName').textContent = d.guestName;
+  $('when').textContent = d.event.startsAt ? new Date(d.event.startsAt).toLocaleString([], {dateStyle: 'full', timeStyle: 'short'}) : '';
+  $('mapLink').textContent = d.event.venue || ''; $('mapLink').href = d.event.mapUrl || '#';
+  $('dress').textContent = d.event.dressCode ? `Dress code: ${d.event.dressCode}` : '';
+  $('qr').src = `/api/invite/${token}/qr.png`;
+  $('admits').textContent = d.plusOnesConfirmed > 0 ? `you + ${d.plusOnesConfirmed}` : 'you';
+  const s = d.checkedIn ? ['Checked in', 'ok'] : d.rsvp === 'YES' ? ['Attending', 'ok'] : d.rsvp === 'NO' ? ['Not attending', 'bad'] : ['RSVP pending', 'warn'];
+  $('status').textContent = s[0]; $('status').className = 'pill ' + s[1];
+  $('plus').innerHTML = Array.from({length: d.plusOnesAllowed + 1}, (_, i) =>
+    `<option value="${i}" ${i === d.plusOnesConfirmed ? 'selected' : ''}>${i === 0 ? 'Just me' : 'Me + ' + i}</option>`).join('');
+}
+async function rsvp(attending) {
+  const r = await fetch(`/api/invite/${token}/rsvp`, {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({attending, plusOnes: +$('plus').value})});
+  const d = await r.json();
+  if (!r.ok) return alertMsg(d.error);
+  render(d);
+}
+function bubble(text, who) {
+  const el = document.createElement('div'); el.className = 'msg ' + who; el.textContent = text;
+  $('chat').appendChild(el); $('chat').scrollTop = 1e9; return el;
+}
+function alertMsg(t) { bubble(t, 'bot'); }
+async function ask() {
+  const q = $('q').value.trim(); if (!q) return;
+  $('q').value = ''; bubble(q, 'me'); const wait = bubble('…', 'bot');
+  const r = await fetch(`/api/invite/${token}/chat`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({message: q})});
+  const d = await r.json(); wait.textContent = d.reply || d.error;
+  load();
+}
+load();
+</script>
+</body>
+</html>
