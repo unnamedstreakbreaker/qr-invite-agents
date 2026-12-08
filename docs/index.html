@@ -174,6 +174,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
     <h2>Try this</h2>
     <ol>
       <li>Switch between tiers below to see each invitation design.</li>
+      <li>Scan an invitation's QR with your real phone camera: it opens that guest's invitation.</li>
       <li>Press <b>Scan the guest's QR</b>. The gate shows the tier and where to seat them.</li>
       <li>Scan again, as if a screenshot was forwarded: <b>already used</b>.</li>
       <li>In the host console, run the <b>Invitation Agent</b>. Each tier gets its own tone. Approve the drafts.</li>
@@ -221,6 +222,15 @@ td button{min-height:32px;padding:4px 10px;font-size:13px;background:var(--soft)
 .ob .act{display:flex;gap:6px}.ob .ap{background:var(--ink);color:var(--bg)}.ob .rj{background:transparent;border-color:var(--line)}
 .empty{color:var(--mut);font-size:14px}
 .audit div{font-size:13.5px;padding:5px 0;border-bottom:1px solid var(--line)}.audit .t{color:var(--mut);font-variant-numeric:tabular-nums;margin-right:6px}
+body.solo .top,body.solo .console,body.solo .guide,body.solo .phoneLbl,body.solo .phoneWrap+.phoneWrap{display:none}
+body.solo .stage{display:block;padding:12px 12px 4px;max-width:460px}
+body.solo .phone{height:auto;max-width:none;padding:0;background:none;box-shadow:none;border-radius:0}
+body.solo .screen{border-radius:0;overflow:visible}
+body.solo .sbar{display:none}
+body.solo .scroll{overflow:visible;padding:0}
+.soloFoot{display:none;text-align:center;font-size:13px;color:var(--mut);padding:8px 16px 28px}
+body.solo .soloFoot{display:block}
+.soloFoot a{color:inherit}
 @media(max-width:1000px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.guide{grid-column:1/-1;padding-top:0}}
 @media(max-width:720px){.stage{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
@@ -251,6 +261,8 @@ td button{min-height:32px;padding:4px 10px;font-size:13px;background:var(--soft)
   </div>
 </section>
 
+<p class="soloFoot">Demo invitation. RSVPs here stay on this phone; the real app saves them for the host. <a id="fullDemo" href="./">Open the full demo</a></p>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 {
@@ -263,6 +275,10 @@ const CATS = {
 };
 const KEYS = Object.keys(CATS);
 const tok = () => Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12);
+/* Stable token per guest so a QR scanned on any phone opens the same invitation. */
+const tokFor = n => { let a = 2166136261, b = 5381; for (const ch of n) { const c = ch.charCodeAt(0); a = Math.imul(a ^ c, 16777619); b = Math.imul(b, 33) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+const SITE = /^https?:$/.test(location.protocol) && location.hostname.endsWith('github.io') ? location.origin + location.pathname : 'https://unnamedstreakbreaker.github.io/qr-invite-agents/';
+const ADDABLE = [['Rahul Verma', '+91 98765 00111', 'GUEST', 1], ['Sneha Kapoor', 'sneha@example.com', 'VVIP', 2], ['Arjun Iyer', '+91 98765 00222', 'FAMILY', 2]];
 const G = [
   ['Dr. Anil Reddy', '+91 98765 00002', 'VVIP', 2, 0, 'PENDING', 1, 1],
   ['Lakshmi Devi', '+91 98765 00005', 'VIP', 1, 1, 'YES', 1, 1],
@@ -272,7 +288,7 @@ const G = [
   ['Farhan Ali', '+91 98765 00004', 'GUEST', 1, 1, 'YES', 1, 1],
   ['Kiran Rao', '+91 98765 00006', 'FAMILY', 2, 0, 'PENDING', 0, 0],
   ['Divya Menon', '+91 98765 00007', 'VIP', 1, 0, 'PENDING', 0, 0]
-].map(([name, phone, cat, allow, plus, rsvp, inv, op], i) => ({id: i + 1, name, phone, cat, allow, plus, rsvp, inv: !!inv, op: !!op, tok: tok(), old: null, inAt: null, inBy: null, note: ''}));
+].map(([name, phone, cat, allow, plus, rsvp, inv, op], i) => ({id: i + 1, name, phone, cat, allow, plus, rsvp, inv: !!inv, op: !!op, tok: tokFor(name), old: null, inAt: null, inBy: null, note: ''}));
 G[2].inAt = '6:31 PM'; G[2].inBy = 'Gate 1'; G[5].inAt = '6:36 PM'; G[5].inBy = 'Gate 2';
 const OUT = [], AUD = [];
 let seq = 1, cur = G[0], filter = 'ALL';
@@ -291,7 +307,7 @@ function qrSvg(text) {
   for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++) { s = s * 16807 % 2147483647; if (s % 2) r += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }
   return r + '</svg>';
 }
-const url = g => 'https://qr-invite.app/i/' + g.tok;
+const url = g => SITE + '?i=' + g.tok;
 
 /* Ornaments: drawn per tier behind the invitation text */
 function ornament(cat) {
@@ -496,11 +512,10 @@ async function runAgent() {
     a = `Report: ${G.length} invited, ${att.length} attended, ${ns.length} no-shows (${Math.round(100 * att.length / G.length)}% attendance). Queued ${att.length} thank-you and ${ns.length} missed-you messages.`;
   } else {
     await step('listGuests()');
-    const add = [['Rahul Verma', '+91 98765 00111', 'GUEST', 1], ['Sneha Kapoor', 'sneha@example.com', 'VVIP', 2], ['Arjun Iyer', '+91 98765 00222', 'FAMILY', 2]];
-    for (const [name, phone, cat, allow] of add) {
+    for (const [name, phone, cat, allow] of ADDABLE) {
       if (G.some(g => g.name === name)) continue;
       await step(`addGuest("${name}", category: ${cat}, plusOnes: ${allow})`);
-      G.push({id: G.length + 1, name, phone, cat, allow, plus: 0, rsvp: 'PENDING', inv: false, op: false, tok: tok(), old: null, inAt: null, inBy: null, note: ''});
+      G.push({id: G.length + 1, name, phone, cat, allow, plus: 0, rsvp: 'PENDING', inv: false, op: false, tok: tokFor(name), old: null, inAt: null, inBy: null, note: ''});
       log(actor, `Added guest · ${name} (${CATS[cat].label})`);
     }
     await step('findPossibleDuplicates()');
@@ -559,7 +574,17 @@ function renderAll() { renderWho(); renderGuest(); renderHost(); }
 $('who').onchange = () => { cur = G.find(g => g.id === +$('who').value); renderAll(); };
 
 log('Gate 1', 'Checked in · Meena Iyer (Family)'); log('Gate 2', 'Checked in · Farhan Ali (Guest)');
-renderAgents(); renderAll();
+$('fullDemo').href = SITE;
+const scanned = new URLSearchParams(location.search).get('i');
+if (scanned) {
+  for (const [name, phone, cat, allow] of ADDABLE) if (!G.some(g => g.name === name)) G.push({id: G.length + 1, name, phone, cat, allow, plus: 0, rsvp: 'PENDING', inv: true, op: false, tok: tokFor(name), old: null, inAt: null, inBy: null, note: ''});
+  document.body.classList.add('solo');
+  const g = G.find(x => x.tok === scanned);
+  if (g) { cur = g; g.op = true; renderAgents(); renderAll(); }
+  else $('guestScreen').innerHTML = '<div class="sec" style="text-align:center;margin-top:40px"><h4>Invitation not found</h4><p class="empty">This code is not valid for this event.</p></div>';
+} else {
+  renderAgents(); renderAll();
+}
 }
 </script>
 </body>
