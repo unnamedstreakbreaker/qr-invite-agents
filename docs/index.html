@@ -38,13 +38,16 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .top h1{font-size:clamp(30px,4vw,44px);font-weight:800}
 .top p{margin:6px 0 0;color:#e7d9f0;max-width:62ch}
 .top .note{font-size:13px;color:#cdb8db;max-width:34ch}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.links a{color:#2a1700;background:var(--gold);font-weight:700;font-size:14px;padding:8px 12px;border-radius:10px;text-decoration:none}
 </style>
 <header class="top"><div class="in">
   <div>
     <h1>One QR. Invitation and ticket.</h1>
     <p>Every guest gets an invitation in their tier's design: VVIP, VIP, Family or Guest. Open one, then scan the same code at the gate.</p>
   </div>
-  <div class="note">Demo with sample guests. Agent replies are scripted here; the real app calls Claude.</div>
+  <div class="note">Demo with sample guests. Agent replies are scripted here; the real app calls Claude.
+    <div class="links"><a id="lnkInv" href="invite.html">Guest invitation page ↗</a><a id="lnkScan" href="scan.html">Gate scanner page ↗</a></div></div>
 </div></header>
 
 <style>
@@ -174,7 +177,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
     <h2>Try this</h2>
     <ol>
       <li>Switch between tiers below to see each invitation design.</li>
-      <li>Scan an invitation's QR with your real phone camera: it opens that guest's invitation.</li>
+      <li>Open the <b>Gate scanner page</b> on one phone. Scan an invitation's QR from your laptop: valid the first time, already used the second.</li>
+      <li>Scan the same QR with a normal phone camera: it opens that guest's invitation page.</li>
       <li>Press <b>Scan the guest's QR</b>. The gate shows the tier and where to seat them.</li>
       <li>Scan again, as if a screenshot was forwarded: <b>already used</b>.</li>
       <li>In the host console, run the <b>Invitation Agent</b>. Each tier gets its own tone. Approve the drafts.</li>
@@ -277,7 +281,7 @@ const KEYS = Object.keys(CATS);
 const tok = () => Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12);
 /* Stable token per guest so a QR scanned on any phone opens the same invitation. */
 const tokFor = n => { let a = 2166136261, b = 5381; for (const ch of n) { const c = ch.charCodeAt(0); a = Math.imul(a ^ c, 16777619); b = Math.imul(b, 33) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
-const SITE = /^https?:$/.test(location.protocol) && location.hostname.endsWith('github.io') ? location.origin + location.pathname : 'https://unnamedstreakbreaker.github.io/qr-invite-agents/';
+const SITE = /^https?:$/.test(location.protocol) && location.hostname.endsWith('github.io') ? location.origin + location.pathname.replace(/[^/]*$/, '') : 'https://unnamedstreakbreaker.github.io/qr-invite-agents/';
 const ADDABLE = [['Rahul Verma', '+91 98765 00111', 'GUEST', 1], ['Sneha Kapoor', 'sneha@example.com', 'VVIP', 2], ['Arjun Iyer', '+91 98765 00222', 'FAMILY', 2]];
 const G = [
   ['Dr. Anil Reddy', '+91 98765 00002', 'VVIP', 2, 0, 'PENDING', 1, 1],
@@ -307,7 +311,7 @@ function qrSvg(text) {
   for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++) { s = s * 16807 % 2147483647; if (s % 2) r += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }
   return r + '</svg>';
 }
-const url = g => SITE + '?i=' + g.tok;
+const url = g => SITE + 'invite.html?i=' + g.tok;
 
 /* Ornaments: drawn per tier behind the invitation text */
 function ornament(cat) {
@@ -575,7 +579,9 @@ $('who').onchange = () => { cur = G.find(g => g.id === +$('who').value); renderA
 
 log('Gate 1', 'Checked in · Meena Iyer (Family)'); log('Gate 2', 'Checked in · Farhan Ali (Guest)');
 $('fullDemo').href = SITE;
+$('lnkInv').href = SITE + 'invite.html'; $('lnkScan').href = SITE + 'scan.html';
 const scanned = new URLSearchParams(location.search).get('i');
+if (scanned) location.replace(SITE + 'invite.html?i=' + encodeURIComponent(scanned));
 if (scanned) {
   for (const [name, phone, cat, allow] of ADDABLE) if (!G.some(g => g.name === name)) G.push({id: G.length + 1, name, phone, cat, allow, plus: 0, rsvp: 'PENDING', inv: true, op: false, tok: tokFor(name), old: null, inAt: null, inBy: null, note: ''});
   document.body.classList.add('solo');

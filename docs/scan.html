@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate Scanner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0710;--panel:#1d1322;--panel2:#2a1d31;--line:#3d2c46;--ink:#f6f0fa;--mut:#b3a8bd;--gold:#ffb400;--ok:#14894f;--warn:#c27c00;--bad:#c4321f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:12px;border:1px solid var(--line);background:var(--panel2);min-height:46px;padding:8px 16px;font-weight:700}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 32px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:26px;letter-spacing:-.02em}
+.top select{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:44px;font-size:16px}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.counts div{background:var(--panel);border-radius:12px;padding:8px;text-align:center;font-size:12px;color:var(--mut)}
+.counts b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.cam{position:relative;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#3a2a40,#120a16);min-height:320px;display:grid;place-items:center}
+#reader{width:100%}
+#reader video{border-radius:22px}
+.camIdle{text-align:center;padding:24px}
+.camIdle p{color:var(--mut);font-size:14px;margin:10px 0 0}
+.go{background:var(--gold);color:#2a1700;border:0;font-size:17px;padding:12px 22px}
+.manual{display:flex;gap:6px;margin-top:10px}
+.manual input{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:46px;font-size:16px}
+.sec{background:var(--panel);border-radius:18px;padding:12px 14px;margin-top:12px}
+.sec h2{margin:0 0 6px;font-size:16px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border:0}
+.row span{color:var(--mut);white-space:nowrap}
+.tp{display:inline-block;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;margin-left:6px;color:#fff;vertical-align:1px}
+.tp.VVIP{background:linear-gradient(100deg,#8a6a1f,#e8c766,#a77c25);color:#1a1405}.tp.VIP{background:#8e2a9a}.tp.FAMILY{background:#ea6a12}.tp.GUEST{background:#2b44e0}
+.note{font-size:13px;color:var(--mut);margin-top:14px;text-align:center}
+.note a{color:inherit}
+.verdict{position:fixed;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:8px;z-index:9}
+.verdict.on{display:flex}
+.verdict h2{margin:0;font-size:44px;font-weight:800;letter-spacing:-.02em}
+.verdict .name{font-size:26px;font-weight:800}
+.verdict .tierBig{font:700 34px/1 Cinzel,Georgia,serif;padding:12px 22px;border-radius:16px;margin:6px 0 2px;border:2px solid rgba(255,255,255,.7)}
+.tierBig.VVIP{background:#0b0a0f;color:#f3d77b;border-color:#c9a43a}.tierBig.VIP{background:#8e2a9a}.tierBig.FAMILY{background:#ea6a12}.tierBig.GUEST{background:#2b44e0}
+.verdict .send{font-size:17px;background:rgba(0,0,0,.2);border-radius:12px;padding:8px 14px}
+.verdict .msg{font-size:16px;opacity:.95}
+.verdict button{margin-top:18px;background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.5);color:#fff;font-size:18px;padding:12px 28px}
+.VALID{background:var(--ok)}.ALREADY_USED{background:var(--warn)}.INVALID{background:var(--bad)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <h1>Gate scanner</h1>
+    <select id="gate" aria-label="Gate"><option>Gate 1</option><option>Gate 2</option><option>VVIP lane</option></select>
+  </div>
+  <div class="counts" id="counts"></div>
+
+  <div class="cam" id="cam">
+    <div id="reader"></div>
+    <div class="camIdle" id="idle">
+      <button class="go" id="start">Start camera</button>
+      <p>Point the camera at a guest's invitation QR.</p>
+    </div>
+  </div>
+  <div class="manual">
+    <input id="code" placeholder="Or paste a code or link" aria-label="Code or link">
+    <button id="check">Check</button>
+  </div>
+
+  <section class="sec"><h2>Recent scans</h2><div id="recent"></div></section>
+  <p class="note">Demo: check-ins are kept on this scanner phone, so use one phone as the gate. In the real app every gate shares one database.<br>
+    <button id="reset" style="margin-top:10px;min-height:38px;font-size:14px">Reset check-ins</button> · <a href="invite.html">Guest invitations</a> · <a href="./">Host demo</a></p>
+</main>
+<div class="verdict" id="verdict" role="alert"></div>
+
+<script src="data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+{
+const {CATS, GUESTS, extractToken, esc, store} = window.QR;
+const $ = id => document.getElementById(id);
+const KEY = 'qr-gate-checkins', LOG = 'qr-gate-log';
+let checkins = store.get(KEY, {}), log = store.get(LOG, []), busy = false, cam = null;
+try { $('gate').value = localStorage.getItem('qr-gate-name') || 'Gate 1'; } catch {}
+$('gate').onchange = () => { try { localStorage.setItem('qr-gate-name', $('gate').value); } catch {} };
+const now = () => new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+
+function renderSide() {
+  $('counts').innerHTML = Object.keys(CATS).map(k => {
+    const all = GUESTS.filter(g => g.cat === k), inn = all.filter(g => checkins[g.tok]).length;
+    return `<div>${CATS[k].label}<b>${inn}/${all.length}</b></div>`;
+  }).join('');
+  $('recent').innerHTML = log.length ? log.slice(0, 8).map(r => `<div class="row"><div>${r.ok === 'VALID' ? '✓' : r.ok === 'ALREADY_USED' ? '⚠' : '✕'} ${esc(r.name || 'Unknown code')}${r.cat ? `<span class="tp ${r.cat}">${CATS[r.cat].label}</span>` : ''}</div><span>${esc(r.t)} · ${esc(r.gate)}</span></div>`).join('')
+    : '<div class="row"><div style="color:var(--mut)">No scans yet.</div></div>';
+}
+
+function check(text) {
+  if (busy) return; busy = true;
+  const tok = extractToken(text), g = GUESTS.find(x => x.tok === tok), gate = $('gate').value;
+  let out;
+  if (!g) out = {ok: 'INVALID', msg: 'Not an invitation for this event.'};
+  else if (checkins[tok]) out = {ok: 'ALREADY_USED', g, msg: `Already checked in at ${checkins[tok].t} by ${checkins[tok].gate}.`};
+  else { checkins[tok] = {t: now(), gate}; store.set(KEY, checkins); out = {ok: 'VALID', g, msg: g.cat === 'VVIP' ? 'Host has been notified. Escort to the lounge.' : 'Welcome!'}; }
+  log.unshift({ok: out.ok, name: g?.name, cat: g?.cat, t: now(), gate}); log = log.slice(0, 50); store.set(LOG, log);
+  if (navigator.vibrate) navigator.vibrate(out.ok === 'VALID' ? 90 : [90, 70, 90]);
+  const c = g && CATS[g.cat], v = $('verdict');
+  v.className = 'verdict on ' + out.ok;
+  v.innerHTML = `<h2>${{VALID: '✓ Valid', ALREADY_USED: '⚠ Already used', INVALID: '✕ Invalid'}[out.ok]}</h2>
+    ${g ? `<div class="tierBig ${g.cat}">${c.label}</div><div class="name">${esc(g.name)}</div>` : ''}
+    ${g && out.ok === 'VALID' ? `<div class="send">Send to ${esc(c.zone)}${g.allow ? ` · up to +${g.allow}` : ''}</div>` : ''}
+    <div class="msg">${esc(out.msg)}</div><button id="next">Scan next</button>`;
+  $('next').onclick = closeVerdict;
+  renderSide();
+}
+function closeVerdict() { $('verdict').className = 'verdict'; setTimeout(() => { busy = false; }, 300); }
+
+$('start').onclick = async () => {
+  $('idle').style.display = 'none';
+  try {
+    cam = new Html5Qrcode('reader');
+    await cam.start({facingMode: 'environment'}, {fps: 10, qrbox: {width: 240, height: 240}}, text => check(text));
+  } catch (e) {
+    $('idle').style.display = '';
+    $('idle').querySelector('p').textContent = 'Camera unavailable: ' + (e?.message || e) + '. Allow camera access, or paste the link below.';
+  }
+};
+$('check').onclick = () => { const v = $('code').value.trim(); if (v) { check(v); $('code').value = ''; } };
+$('code').onkeydown = e => { if (e.key === 'Enter') $('check').click(); };
+let armed = false;
+$('reset').onclick = () => {
+  if (!armed) { armed = true; $('reset').textContent = 'Tap again to clear all check-ins'; setTimeout(() => { armed = false; $('reset').textContent = 'Reset check-ins'; }, 4000); return; }
+  checkins = {}; log = []; store.set(KEY, checkins); store.set(LOG, log); armed = false; $('reset').textContent = 'Reset check-ins'; renderSide();
+};
+renderSide();
+}
+</script>
+</body>
+</html>
